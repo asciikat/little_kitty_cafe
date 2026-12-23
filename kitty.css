@@ -1,0 +1,84 @@
+/* All transform origins use the 400×400 artboard, except the local eye groups. */
+.tabby-svg { display:block; overflow:visible; pointer-events:none }
+.tabby-head { transform-origin:200px 215px }
+.tabby-body { transform-origin:200px 367px }
+.tabby-held { transform-origin:200px 288px }
+.tabby-tail { transform-origin:133px 332px }
+.tabby-body .tabby-fly { transform-origin:200px 277px }
+.tabby-buddy { transform-origin:343px 380px }
+.tabby-duck { transform-origin:200px 68px }
+.tabby-pop { transform-origin:200px 196px }
+.tabby-doze { transform-origin:210px 168px }
+@media (prefers-reduced-motion:no-preference) {
+  .tabby-blink { transform-origin:0 0; animation:tabby-blink 4.45s infinite }
+  .tabby-idle .tabby-head { animation:tabby-breathe 4s ease-in-out infinite }
+  .tabby-tail { animation:tabby-wag 2.7s ease-in-out infinite }
+  .tabby-body .tabby-fly { animation:tabby-fly 1.45s ease-in-out infinite }
+  .tabby-happy .tabby-body { animation:tabby-hop .63s ease-in-out infinite }
+  .tabby-happy .tabby-head { animation:tabby-nod 1.26s ease-in-out infinite }
+  .tabby-dance .tabby-body { animation:tabby-rock .93s ease-in-out infinite }
+  .tabby-dance .tabby-head { animation:tabby-nod .93s ease-in-out infinite }
+  .tabby-dance .tabby-held { animation:tabby-steer .93s ease-in-out infinite }
+  .tabby-game .tabby-body { animation:tabby-victory 1.45s ease-in-out infinite }
+  .tabby-game .tabby-held { animation:tabby-steer .73s ease-in-out infinite }
+  .tabby-game .tabby-head { animation:tabby-nod .73s ease-in-out infinite }
+  .tabby-fish .tabby-head { animation:tabby-curious 1.51s ease-in-out infinite }
+  .tabby-tablet .tabby-tap { animation:tabby-tap .5s ease-in-out infinite }
+  .tabby-tablet .tabby-head { animation:tabby-peek 1s ease-in-out infinite }
+  .tabby-sip .tabby-held { transform-origin:200px 173px; animation:tabby-drink 1.47s ease-in-out infinite }
+  .tabby-sip .tabby-head { animation:tabby-suck .74s ease-in-out infinite }
+  .tabby-sleep .tabby-body { animation:tabby-snooze 2.95s ease-in-out infinite }
+  .tabby-gift .tabby-body { animation:tabby-peek 2.5s ease-in-out infinite }
+  .tabby-buddy { animation:tabby-rock 3s ease-in-out infinite }
+  .tabby-duck { animation:tabby-duck 1.25s ease-in-out infinite }
+  .tabby-present { animation:tabby-box .5s ease-out both }
+  .tabby-pop { animation:tabby-pop .75s ease-in-out infinite }
+  .tabby-doze { animation:tabby-bubble 1.5s ease-in-out infinite }
+  .tabby-float { animation:tabby-float 1.13s ease-in-out infinite }
+}
+@keyframes tabby-blink { 0%,38%,42%,89%,93%,100% { transform:scaleY(1) } 40%,91% { transform:scaleY(.06) } }
+@keyframes tabby-breathe { 0%,100% { transform:translateY(2px) } 50% { transform:translateY(-3px) rotate(1.8deg) } }
+@keyframes tabby-wag { 0%,100% { transform:rotate(-4deg) } 40% { transform:rotate(13deg) } 60% { transform:rotate(9deg) } }
+@keyframes tabby-fly { 50% { transform:scaleX(.74) scaleY(1.05) } }
+@keyframes tabby-hop {
+  10%,88% { transform:scale(1.03,.94) }
+  48% { transform:translateY(-27px) scale(.98,1.015) }
+}
+@keyframes tabby-rock {
+  0%,100% { transform:rotate(-7deg) }
+  25%,75% { transform:scaleY(.95) }
+  50% { transform:rotate(7deg) }
+}
+@keyframes tabby-nod { 0%,100% { transform:rotate(4deg) } 50% { transform:rotate(-4deg) } }
+@keyframes tabby-victory {
+  0%,100% { transform:rotate(-6deg) }
+  30% { transform:rotate(6deg) }
+  44%,91% { transform:scale(1.07,.89) }
+  67% { transform:translateY(-34px) scale(.96,1.02) }
+}
+@keyframes tabby-steer { 20% { transform:rotate(-10deg) } 72% { transform:rotate(11deg) translateY(-10px) } }
+@keyframes tabby-curious {
+  0%,100% { transform:rotate(-6deg) }
+  45%,67% { transform:translate(20px,5px) rotate(11deg) }
+}
+@keyframes tabby-tap { 35% { transform:translate(-33px,-11px) } 65% { transform:translate(-24px,-6px) } }
+@keyframes tabby-peek { 55% { transform:translateY(10px) scaleY(.96) } }
+@keyframes tabby-drink { 15%,65% { transform:rotate(-8deg) } 40% { transform:rotate(-5deg) } }
+@keyframes tabby-suck { 50% { transform:scaleX(.957) } }
+@keyframes tabby-snooze { 0%,100% { transform:scale(1.025,.90) } 50% { transform:scale(1.07,.81) } }
+@keyframes tabby-duck { 0%,100% { transform:rotate(-6deg) } 40% { transform:rotate(8deg) translateY(-12px) } }
+@keyframes tabby-box { from { transform:translateY(26px);opacity:0 } 70% { transform:translateY(-8px) } }
+@keyframes tabby-pop { 0%,100% { transform:scale(.94);opacity:.25 } 50% { transform:scale(1.05);opacity:1 } }
+@keyframes tabby-bubble { 0%,100% { transform:scale(.35) } 90% { transform:scale(1.44) } }
+@keyframes tabby-float { 0% { transform:translateY(20px);opacity:0 } 35%,60% { opacity:1 } 100% { transform:translateY(-24px);opacity:0 } }
+
+.tabby-watch { opacity:0 }
+@media (prefers-reduced-motion:no-preference) {
+  .tabby-game { --tabby-delay:.66s }
+  .tabby-fish { --tabby-delay:.84s }
+  .tabby-gift { --tabby-delay:1.05s }
+  .tabby-watch { animation:tabby-watch var(--tabby-delay) step-end both }
+  .tabby-react { animation:tabby-switch var(--tabby-delay) step-end both }
+}
+@keyframes tabby-watch { 0% { opacity:1 } 100% { opacity:0 } }
+@keyframes tabby-switch { 0% { opacity:0 } 100% { opacity:1 } }
