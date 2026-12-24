@@ -391,8 +391,10 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 <form class="box" id="pinForm" autocomplete="off">
   <h2 id="pinTitle">Set a parent PIN</h2>
   <span id="pinHelp">Choose 4–8 digits. Keep this PIN safe. Kids mode stays on when you reopen this browser.</span>
-  <label>Parent PIN<input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="new-password" required></label>
+  <label id="currentPinLabel" hidden>Current PIN<input id="currentPin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="current-password" disabled required></label>
+  <label><span id="pinLabel">Parent PIN</span><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="new-password" required></label>
   <label id="repeatPin">Confirm PIN<input id="pinAgain" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label>
+  <button type="button" id="changePin" class="ghost" hidden>Change parent PIN</button>
   <span id="pinError" role="alert"></span>
   <div class="row"><button type="button" class="ghost" data-close>Cancel</button><button id="pinGo" class="hot">Start Kids mode</button></div>
 </form></div>
@@ -1893,9 +1895,24 @@ if(localMode){
     const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:utf8.encode(salt),iterations:600000},material,256);
     return btoa(String.fromCharCode(...new Uint8Array(bits)));
   };
+  $('changePin').onclick=()=>{
+    if(!lock||$('pinGo').disabled)return;
+    $('pinTitle').textContent='Change parent PIN';
+    $('changePin').hidden=true;
+    $('currentPinLabel').hidden=$('currentPin').disabled=$('repeatPin').hidden=false;
+    $('pinLabel').textContent='New PIN (4–8 digits)';
+    $('pinGo').textContent='Save PIN';
+    $('pinError').textContent='';
+    $('currentPin').value=$('pin').value;
+    $('pin').value='';
+    ($('currentPin').value?$('pin'):$('currentPin')).focus();
+  };
   $('modeSwitch').onclick=()=>{
     if(unlocked){localStorage.setItem(lockKey,JSON.stringify({...lock,stamp:Date.now()}));location.reload();return}
     $('pinForm').reset();$('pinError').textContent='';
+    $('currentPinLabel').hidden=$('currentPin').disabled=true;
+    $('changePin').hidden=!lock;
+    $('pinLabel').textContent='Parent PIN';
     $('pinTitle').textContent=lock?'Grown-ups':'Set a parent PIN';
     $('pinGo').textContent=lock?'Unlock':'Start Kids mode';
     $('pinHelp').hidden=$('repeatPin').hidden=!!lock;
@@ -1903,11 +1920,26 @@ if(localMode){
   };
   $('pinForm').onsubmit=async e=>{
     e.preventDefault();
-    if(!lock&&$('pin').value!==$('pinAgain').value){$('pinError').textContent='The PINs don’t match.';return}
+    const changing=!!lock&&!$('currentPin').disabled;
+    if((!lock||changing)&&$('pin').value!==$('pinAgain').value){$('pinError').textContent='The PINs don’t match.';return}
     $('pinGo').disabled=true;
     try{
-      const salt=lock?.salt||crypto.randomUUID(),hash=await derive($('pin').value,salt);
+      if(changing){
+        const old=await derive($('currentPin').value,lock.salt);
+        if(old!==lock.hash){$('pinError').textContent='Incorrect current PIN.';$('currentPin').value='';$('currentPin').focus();return}
+      }
+      const salt=changing?crypto.randomUUID():lock?.salt||crypto.randomUUID();
+      const hash=await derive($('pin').value,salt);
       if(!$('pinOv').classList.contains('on'))return;
+      if(changing){
+        if(JSON.parse(localStorage.getItem(lockKey))?.hash!==lock.hash){location.reload();return}
+        localStorage.setItem(lockKey,JSON.stringify({salt,hash}));
+        $('pinForm').reset();
+        $('pinOv').classList.remove('on');
+        lock={salt,hash};
+        toast('Parent PIN updated on this browser');
+        return;
+      }
       if(lock){
         if(hash!==lock.hash){$('pinError').textContent='Incorrect PIN. Try again.';$('pin').value='';return}
         sessionStorage.setItem(passKey,salt);
@@ -1916,6 +1948,11 @@ if(localMode){
     }catch{$('pinError').textContent='Open the secure website and allow browser storage to use Kids mode.'}
     finally{$('pinGo').disabled=false}
   };
+  if(new URLSearchParams(location.search).has('changePin')){
+    history.replaceState(null,'',location.pathname);
+    if(localKid){$('modeSwitch').click();$('changePin').click()}
+    else toast('No PIN locked here. Open this link in the browser where you set your PIN.');
+  }
   addEventListener('storage',e=>{if(e.key===lockKey||e.key===KEY)location.reload()});
   addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
   render();
