@@ -267,6 +267,9 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
     <button class="po settings" id="openParent" aria-label="Settings" title="Settings" data-picnic="settings"></button>
   </div>
 </header>
+<div id="familyShortcut" class="po" hidden style="text-align:center;margin:8px auto 14px">
+  <button class="ghost" id="familySettings" style="font-size:16px;padding:8px 18px">Family sharing</button>
+</div>
 <aside id="startupTip" style="max-width:94vw;margin:8px auto;text-align:center;background:#fff8ed;padding:10px" hidden>To play, open the complete app in Safari, Chrome or Edge with JavaScript enabled. A file preview can only show the picture.</aside>
 <noscript><p style="text-align:center">This is a picture only. Open the game in a browser with JavaScript enabled to play.</p></noscript>
 <script>setTimeout(function(){if(!document.querySelector("#kit") && !location.search.includes("kid="))document.getElementById("startupTip").hidden=false},1800)</script>
@@ -582,7 +585,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 <div id="toast" role="status"><span id="tMsg"></span><button id="tUndo">Undo</button></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 
-<script src="firebase-config.js"></script>
+<script src="firebase-config.js?v=2"></script>
 <script src="room.js"></script>
 <script src="christmas.js"></script>
 <script src="adventures.js"></script>
@@ -639,7 +642,7 @@ try{
   S=JSON.parse(localStorage.getItem(KEY));
   if(familyPage && !S && !new URLSearchParams(location.search).has('kid')){
     if(localStorage.getItem('pointquest.v1.parentLock')){
-      location.replace(location.pathname);
+      location.replace(location.pathname+'?setup=family'+location.hash);
       throw Error('Open family sharing from Grown-ups');
     }
     S=JSON.parse(localStorage.getItem('pointquest.v1'));
@@ -1878,7 +1881,7 @@ if(localMode){
       try{
         const key='pointquest.family.v1';
         if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({...S,selfCap:0}));
-        location.assign('?family=1');
+        location.assign('?family=1&setup=family'+location.hash);
       }catch{toast('Could not copy your progress. Save a backup first.')}
     };
   }
@@ -1917,6 +1920,22 @@ if(localMode){
   addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
   render();
 }else if(KID)kidInit();else{render();famInit()}
+if(window.LKC_FAMILY_AVAILABLE){
+  const setup=new URLSearchParams(location.search).get('setup')==='family';
+  if(!KID){
+    $('familyShortcut').hidden=false;
+    $('familySettings').textContent=localMode?'Open family version':'Family settings';
+    $('familySettings').onclick=()=>{
+      if(localMode)return $('familyOpen').click();
+      $('openParent').click();
+      $('parent').scrollTop=0;
+    };
+    if(setup||(!localMode&&!localStorage.getItem('lkc.cafe'))){
+      if(localMode)$('openParent').click();
+      else $('familySettings').click();
+    }
+  }else if(localKid&&setup)$('modeSwitch').click();
+}
 
 (async()=>{
   try{
