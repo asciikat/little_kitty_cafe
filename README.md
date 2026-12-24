@@ -85,3 +85,7 @@ Kids can spend kitty points and decorate. Paw points, goals, payouts and activit
 ## Undo and Redo
 
 On the local version, use Undo and Redo below the bedroom for up to 20 recent changes. Settings also has an Undo button and the café offers Undo when the latest change involved the kitty or room. Undoing a purchase restores the previous outfit, room and kitty points. Reloading or switching modes clears this history. Undo changes app records only and cannot reverse a gift already handed out.
+
+## Daily Kitty Quests
+
+On the local site, tap **Edit quests** beside Daily Kitty Quests in the grown-up view. Add, remove or rename tasks, change their kitty points, set the completion bonus (zero switches it off), or pause for holidays. The default seven tasks give 150 kitty points plus 50 for finishing all seven. Kids can tick off each task once per local weekday. Completed tasks keep their original points. Weekends are off. Quests do not affect paw points, XP, the weekly reward limit or the real-world rewards log. Undo is available in the current session.

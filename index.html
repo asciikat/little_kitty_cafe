@@ -224,6 +224,28 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 .wish .why{white-space:pre-wrap}
 #wishBand{scroll-margin-top:85px}
 </style>
+<style>
+#quests{--ink:#4a1f4f;--soft:#ead7ea;--accent:#e53987;color-scheme:light;margin:18px auto 28px;max-width:930px;background:#fff4fa;color:var(--ink);border:3px solid var(--ink);border-radius:24px;box-shadow:0 5px #ffadd2;padding:clamp(12px,2vw,22px)}
+#quests .top{gap:8px}
+#quests h2{font-size:clamp(21px,4vw,29px)}
+#questEdit,#questForm button{font-size:15px;padding:8px 12px}
+#questStats{margin:10px 0 6px;font-weight:800}
+#questList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,335px),1fr));gap:10px;margin-top:14px}
+#questList:empty{display:none}
+#questList button{display:flex;align-items:center;text-align:left;gap:9px;min-height:52px;padding:9px 12px;border:2px solid var(--ink);box-shadow:0 2px var(--ink);background:white;color:var(--ink);border-radius:16px;font:800 16px var(--body, sans-serif);font-family:inherit;overflow-wrap:anywhere}
+#questList button:disabled{background:#c1f5e0;opacity:1;cursor:default;box-shadow:none}
+#questList b{margin-left:auto;color:#8b2268;white-space:nowrap}
+#questList i{font-style:normal;font-size:21px}
+#questBonus{font-weight:800;margin:12px 0 0;color:#84215a}
+#questForm{width:min(550px,100%);grid-template-columns:minmax(0,1fr);padding:16px}
+#questForm p{margin:0;font-size:15px}
+#questForm input{min-width:0;padding:8px;font-size:16px}
+#questForm input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
+#questForm input[type=number]{width:78px}
+#questRows>div{display:grid;grid-template-columns:minmax(0,1fr) 78px 40px;gap:5px;margin-bottom:8px}
+#questRows button{padding:0}
+#questForm footer{display:flex;gap:8px;justify-content:flex-end}
+</style>
 </head>
 <body>
 <header class="mast">
@@ -258,6 +280,13 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 <section class="band"><div class="wrap">
   <div id="modeBar" hidden><button id="pawGo">🐾 Second Hand Paw Shop</button><button id="modeSwitch" class="ghost">🔒 Kids mode</button><a href="#wishBand" id="ideaLink">💌 My ideas</a></div>
   <div id="undoBar" hidden><button class="ghost" id="undoLast"></button><button class="ghost" id="redoLast">↷ Redo</button></div>
+  <section id="quests" hidden aria-labelledby="questTitle">
+    <div class="top"><h2 id="questTitle">🐾 Daily Kitty Quests</h2><button id="questEdit" class="ghost po">Edit quests</button></div>
+    <p id="questStats" aria-live="polite"></p>
+    <div class="bar" id="questTrack"><i id="questFill"></i></div>
+    <div id="questList"></div>
+    <p id="questBonus"></p>
+  </section>
   <div class="do">
     <p class="ko" id="kidHello" style="margin:0 0 14px;font-weight:800;font-size:19px"></p>
     <div class="notec ko" id="noteCard" hidden><span class="stk" id="noteStk"></span><div><b>A note for you<span class="newtag" id="noteNew" hidden>New!</span></b><p id="noteTxt"></p><small id="noteWhen"></small></div></div>
@@ -322,6 +351,17 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
   <label id="repeatPin">Confirm PIN<input id="pinAgain" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label>
   <span id="pinError" role="alert"></span>
   <div class="row"><button type="button" class="ghost" data-close>Cancel</button><button id="pinGo" class="hot">Start Kids mode</button></div>
+</form></div>
+<div class="ov" id="questOv" role="dialog" aria-modal="true" aria-labelledby="questHeading">
+<form class="box" id="questForm">
+  <h2 id="questHeading">Edit weekday quests</h2>
+  <label><input type="checkbox" id="questPause"> Pause quests for holidays</label>
+  <p>Set the task and its kitty points. Changes apply now. Completed tasks keep their original points.</p>
+  <div id="questRows"></div>
+  <button type="button" class="ghost" id="questAdd">＋ Add a quest</button>
+  <label>All done bonus <input type="number" min="0" max="9999" required id="questExtra"> kitty points</label>
+  <p id="questTotal"></p>
+  <footer><button type="button" class="ghost" data-close>Cancel</button><button class="hot" id="questSave">Save quests</button></footer>
 </form></div>
 <!-- log dialog -->
 <div class="ov" id="logOv" role="dialog" aria-modal="true" aria-labelledby="logName"><div class="box">
@@ -666,7 +706,7 @@ const herUsed=t=>{const d=new Date(t).toDateString();return S.log.reduce((n,e)=>
 // the price of what she owns, so there is nothing to keep in step with the log.
 // Clothing, furniture, homes and saved outfits share the same per-item merge.
 const LOOKS=Collection.all;
-const kpEarned=()=>S.log.reduce((n,e)=>ok(e)&&isGain(e)?n+xpOf(e):n,0);
+const kpEarned=()=>(S.questWallet?.total||0)+S.log.reduce((n,e)=>ok(e)&&isGain(e)?n+xpOf(e):n,0);
 const kpSpent=Collection.spent, dress=Collection.change;
 function mergeLooks(a,b){
   const c={...(b||{})};
@@ -679,7 +719,7 @@ let saveT;
 // Each page load and PIN transition starts a new history. Store only changed fields.
 const past=[],future=[];
 const snapshot=state=>Object.fromEntries(Object.keys(state)
-  .filter(k=>!['updated','cfgAt'].includes(k)&&(!localKid||['closet','ideas'].includes(k)))
+  .filter(k=>!['updated','cfgAt'].includes(k)&&(!localKid||['closet','ideas','questWallet'].includes(k)))
   .map(k=>[k,JSON.stringify(state[k])]));
 let baseline=localMode?snapshot(S):{},typing=null;
 document.addEventListener('focusout',()=>{typing=null});
@@ -690,7 +730,7 @@ function showHistory(){
   $('redoLast').hidden=!future.length;
   $('undoCafe').hidden=!last?.keys.includes('closet');
   if(last){
-    const label=last.keys.includes('log')?'points':last.keys.includes('ideas')?'wish list':
+    const label=last.keys.includes('questWallet')?'quest':last.keys.includes('log')?'points':last.keys.includes('ideas')?'wish list':
       last.keys.includes('closet')?'kitty change':last.keys.includes('goal')?'prize change':'edit';
     $('undoLast').textContent='↶ Undo '+label;
   }
@@ -715,7 +755,7 @@ function rewind(redo=false){
   if(!localMode||!step)return;
   const next={...S,updated:Date.now()};
   for(const key of step.keys){
-    if(localKid&&!['ideas','closet'].includes(key))return;
+    if(localKid&&!['ideas','closet','questWallet'].includes(key))return;
     const value=(redo?step.after:step.before)[key];
     if(value===undefined)delete next[key];else next[key]=JSON.parse(value);
   }
@@ -796,7 +836,7 @@ function cafeNow(){const v=KID?K.v:null;if(KID&&!(v&&v.closet))return{c:{},left:
 // All kitty purchases go through the same accounting on both pages.
 function saveKidField(field,value){
   // Keep parent balances, log and settings out of child updates.
-  if(field!=='closet'&&field!=='ideas')throw Error('Parent access required');
+  if(field!=='closet'&&field!=='ideas'&&field!=='questWallet')throw Error('Parent access required');
   const next={...S,[field]:value,updated:Date.now()};
   try{localStorage.setItem(KEY,JSON.stringify(next))}
   catch{toast('No room to save. Ask a grown-up for help.');return false}
@@ -834,7 +874,95 @@ function line(e,controls){
   const pill=e.pill?`<span class="pill wait">${esc(e.pill)}</span>`:e.status==='pending'?`<span class="pill wait">${KID?'Waiting for a grown-up':'Not counted yet'}</span>`:e.status==='no'?'<span class="pill no">Not counted</span>':'';
   return `<li><span class="ic">${esc(e.icon)}</span><span class="what"><b>${esc(e.type==='cash'?'Paw points redeemed':e.name==='$10 Roblox card'?'Roblox card':e.name)}</b><small>${esc(desc)} · ${ago(e.t)}</small></span>${pill}<span class="pts ${plus?'plus':'minus'}">${plus?gain(e):'−'+num(Math.abs(e.pts))}</span>${controls||''}</li>`;
 }
+// Daily rewards have their own balance and never enter the paw-point log.
+const defaultPlan={bonus:50,rows:[
+  ['bag','🎒 Unpack school bag',20],['lunch','🍱 Empty lunchbox and water bottle',20],
+  ['uniform','👕 Change out of school clothes',15],['laundry','🧺 Put clothes in the washing basket',15],
+  ['room','🧸 Tidy bedroom',35],['dishes','🍽️ Load the dishwasher',35],['meow','😸 Meow like a kitty',10]
+].map(([id,name,pts])=>({id,name,pts}))};
+const plan=()=>S.questPlan||defaultPlan;
+const dayKey=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');
+const weekday=d=>d.getDay()>0&&d.getDay()<6;
+let shownDay='';
+function drawQuests(){
+  if(!localMode)return;
+  const d=new Date(),p=plan(),wallet=S.questWallet||{};
+  shownDay=dayKey(d);
+  const today=wallet.days?.[shownDay]||{},done=today.done||{};
+  const count=p.rows.filter(q=>Object.hasOwn(done,q.id)).length;
+  const active=!p.paused&&weekday(d)&&p.rows.length>0;
+  const earned=Object.values(done).reduce((a,b)=>a+b,0)+(today.bonus||0);
+  $('quests').hidden=false;
+  $('questTrack').hidden=!active;
+  $('questStats').textContent=active?d.toLocaleDateString('en',{weekday:'long'})+' · '+count+' of '+p.rows.length+' done · '+num(earned)+' kitty points today':
+    p.paused?'Quests are paused. Enjoy your break!':!p.rows.length?'Ask a grown-up to add a quest.':'Weekend catnap! Quests return on Monday.';
+  $('questFill').style.width=(count/Math.max(p.rows.length,1)*100)+'%';
+  $('questList').innerHTML=active?p.rows.map(q=>{
+    const checked=Object.hasOwn(done,q.id);
+    return `<button data-quest="${esc(q.id)}" ${checked?'disabled':''}><i>${checked?'✅':'◯'}</i><span>${esc(q.name)}</span><b>+${num(checked?done[q.id]:q.pts)}</b></button>`;
+  }).join(''):'';
+  $('questBonus').textContent=!active?'Monday to Friday · Kitty points only':today.bonus!=null?
+    (count===p.rows.length?'All done! ':'')+(today.bonus?'🎉 Bonus earned · +'+num(today.bonus)+' kitty points':'Great work!'):
+    count===p.rows.length?'All done!':p.bonus?'🎁 Finish all quests for '+num(p.bonus)+' extra kitty points':'Tap a quest when you finish it.';
+}
+$('questList').onclick=e=>{
+  const b=e.target.closest('[data-quest]'),d=new Date(),p=plan();
+  if(!localMode||!b||b.disabled||!weekday(d)||p.paused||shownDay!==dayKey(d)){drawQuests();return}
+  const q=p.rows.find(row=>row.id===b.dataset.quest);
+  const wallet=S.questWallet||{},today=wallet.days?.[shownDay]||{};
+  if(!q||Object.hasOwn(today.done||{},q.id))return;
+  const done={...today.done,[q.id]:q.pts};
+  const complete=p.rows.every(row=>Object.hasOwn(done,row.id));
+  const bonus=complete&&today.bonus==null?p.bonus:0;
+  const record={...today,done};
+  if(complete)record.bonus=today.bonus??bonus;
+  const amount=q.pts+bonus;
+  const value={total:(wallet.total||0)+amount,days:{...wallet.days,[shownDay]:record}};
+  if(localKid){if(!saveKidField('questWallet',value))return}
+  else{S.questWallet=value;save()}
+  if(complete)boom();
+  toast('+'+num(amount)+' kitty points'+(bonus?' including the bonus!':'!'),true);
+};
+function checkQuestDate(){if(localMode&&shownDay!==dayKey(new Date()))drawQuests()}
+setInterval(checkQuestDate,15000);
+document.addEventListener('visibilitychange',checkQuestDate);
+addEventListener('focus',checkQuestDate);
+const readRows=()=>Array.from($('questRows').children,row=>({
+  id:row.dataset.id,name:row.children[0].value.trim(),pts:row.children[1].valueAsNumber
+}));
+function showQuestTotal(){
+  const total=readRows().reduce((a,q)=>a+(q.pts||0),0)+($('questExtra').valueAsNumber||0);
+  $('questTotal').textContent=num(total)+' kitty points per full day · '+num(total*5)+' per school week';
+}
+function addQuestRow({id=uid(),name='',pts=20}={}){
+  const row=document.createElement('div');
+  row.dataset.id=id;
+  row.innerHTML='<input aria-label="Quest name" maxlength="70" required placeholder="New quest"><input aria-label="Kitty points" type="number" min="1" max="9999" required><button class="ghost" type="button" aria-label="Remove quest">✕</button>';
+  row.children[0].value=name;row.children[1].value=pts;
+  row.lastChild.onclick=()=>{row.remove();showQuestTotal()};
+  $('questRows').append(row);
+  return row;
+}
+$('questEdit').onclick=()=>{
+  if(KID||!localMode)return;
+  $('questRows').replaceChildren();
+  plan().rows.forEach(q=>addQuestRow(q));
+  $('questPause').checked=!!plan().paused;
+  $('questExtra').value=plan().bonus;
+  showQuestTotal();open('questOv');
+};
+$('questAdd').onclick=()=>{addQuestRow().firstChild.focus();showQuestTotal()};
+$('questForm').oninput=showQuestTotal;
+$('questForm').onsubmit=e=>{
+  e.preventDefault();
+  if(KID||!localMode)return;
+  const rows=readRows();
+  if(!rows.length||rows.some(q=>!q.name)){toast('Add a name for each quest or pause the list.');return}
+  S.questPlan={rows,paused:$('questPause').checked,bonus:$('questExtra').valueAsNumber};
+  close('questOv');save(1);toast('Weekday quests saved',true);
+};
 function render(){
+  drawQuests();
   if(localKid)return renderKid({...kidSummary(),selfCap:0,wishes:S.ideas||[]});
   const name=S.kid.trim();
   $('title').textContent=name?name+"'s Little Kitty Cafe":'Little Kitty Cafe';
