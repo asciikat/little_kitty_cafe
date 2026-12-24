@@ -19,7 +19,10 @@ Open `index.html` with its scripts, fonts, styles, icons and manifest in the sam
 - One continuous bike ride earns 100 points for one hour, 250 for two hours or 500 for three hours. A shorter ride earns a proportional share of 100. Between milestones, the last completed milestone counts.
 - The weekly activity limit is 1,000 paw points from Monday to Sunday. XP and kitty points keep accumulating past that limit. Manual bonuses are extra. Parent Settings includes cash payout controls.
 - The shop starts small. First comes a **$10 Roblox card** for 1,000 points, one full week at the weekly
-  max. Then five treats from a couple of days' points to three full weeks: Stay up
+  max. The **iPad** comes next at 40,000 paw points ($400 at the default rate).
+- In **Settings → Reward order**, add existing or new rewards and use the arrows to reorder them. **Give it** spends the current prize cost and advances to the next goal. Unspent paw points carry over.
+- **Give or take points** lets adults adjust kitty points, paw points or both. Both applies the full number to each balance. Use a negative number to deduct points.
+- Five smaller treats are also available. Stay up
   30 min late (200), Ice cream trip (300), Anime keychain (500), Anime book or manga (1,100) and Giant
   kitty plushie (3,000). Add, rename, reprice or delete any of them.
 - **Pictures for treats**: on a computer, drag a picture onto the Kitty shop to make a new treat

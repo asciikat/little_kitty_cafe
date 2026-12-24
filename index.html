@@ -243,6 +243,20 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 #questRows button{padding:0}
 #questForm footer{display:flex;gap:8px;justify-content:flex-end}
 </style>
+<style>
+#upNext{margin:12px 0 0;font-weight:800;overflow-wrap:anywhere}
+#rewardOrder{display:grid;gap:9px}
+#rewardOrder>div,.orderActions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#rewardOrder>div{padding:10px;border-radius:16px;background:var(--soft)}
+#rewardOrder>div:first-child{background:#bcf6dc;color:#52213e}
+#rewardOrder span{flex:1;min-width:90px;overflow-wrap:anywhere;font-weight:800}
+#rewardOrder small{display:block;font-size:14px}
+#rewardOrder button,.orderActions button{padding:7px 10px;font-size:15px;min-height:40px}
+.orderActions select{min-width:0;flex:1 1 150px;max-width:100%}
+#pointPanel select,.orderActions select{padding:10px;font:800 16px Nunito;border:2px solid var(--ink);border-radius:13px;background:var(--card);color:var(--ink)}
+#pointBalances{font-weight:800;margin:0}
+#pointPanel{scroll-margin:20px}
+</style>
 </head>
 <body>
 <header class="mast">
@@ -320,6 +334,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
       <div class="aimtop"><span class="aimpic" id="aimPic"></span><span class="aimw"><small id="aimK">Saving for</small><b id="aimName"></b></span><span class="aimn" id="aimN"></span></div>
       <div class="kbar" id="kbar" aria-hidden="true"><div class="track"><div class="fill" id="kFill"></div></div><span class="ms" style="left:25%"><span>Nya!</span><i>¼</i></span><span class="ms" style="left:50%"><span>Halfway!</span><i>½</i></span><span class="ms" style="left:75%"><span>Almost!</span><i>¾</i></span><span class="ms" style="left:100%"><span>Got it!</span><i>🎁</i></span><span class="cat" id="kCat">😺</span></div>
       <p class="muted" id="aimMsg" style="margin:6px 0 0;font-weight:800"></p>
+      <p id="upNext" hidden></p>
       <button class="ghost" id="aimPick" hidden>Choose a prize</button>
     </div>
   </div>
@@ -513,7 +528,28 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
     <button class="ghost" id="addAct">Add activity</button>
   </div>
 
+  <div class="pp" id="pointPanel">
+    <h2>Give or take points</h2>
+    <p id="pointBalances" aria-live="polite"></p>
+    <label>Apply to
+      <select id="bonusWallet"><option value="both">Both · same amount to each</option><option value="kitty">Kitty points only</option><option value="paw">Paw points only</option></select>
+    </label>
+    <div class="set">
+      <label>Points (minus to take away)<input id="bPts" type="number" step="1" inputmode="numeric"></label>
+      <label>Why<input id="bWhy" maxlength="40" placeholder="Great report card"></label>
+    </div>
+    <button id="bGo">Add to balance</button>
+  </div>
   <div class="pp" id="rwPanel">
+    <h2>Reward order</h2>
+    <p class="note" style="margin:0">Give the current prize to start saving for the next one. Leftover paw points carry over. Removing a prize from this list keeps it in the shop.</p>
+    <div id="rewardOrder"></div>
+    <div class="orderActions"><select id="rewardPick" aria-label="Choose an existing reward"></select><button id="queueExisting">Add to order</button></div>
+    <form id="newGoalForm" class="set">
+      <label>New reward<input id="newGoalName" maxlength="30" required placeholder="e.g. Roller skates"></label>
+      <label>Cost in paw points<input id="newGoalCost" type="number" min="1" step="1" inputmode="numeric" required placeholder="e.g. 2,000"></label>
+      <button class="hot">Add to shop &amp; order</button>
+    </form>
     <h2>Rewards</h2>
     <p class="note" style="margin:0" id="rwTip"></p>
     <div class="ed r head"><span>Icon</span><span>Picture</span><span>Reward</span><span>Cost</span><span></span></div>
@@ -529,12 +565,6 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
     </div>
     <p class="note" style="margin:0" id="rateNote"></p>
     <button id="payAdult">Record cash payout</button>
-    <h3>Give or take points</h3>
-    <div class="set">
-      <label>Points (minus to take away)<input id="bPts" type="number" step="1" inputmode="numeric"></label>
-      <label>Why<input id="bWhy" maxlength="40" placeholder="Great report card"></label>
-    </div>
-    <button id="bGo">Add to balance</button>
     <h3>Backup</h3>
     <p class="note" style="margin:0" id="syncNote"></p>
     <div class="btns"><button class="ghost" id="copyBk">Copy backup</button><button class="ghost" id="resetAll">Start over</button></div>
@@ -592,9 +622,10 @@ const FIRST=[
   {id:'r3',icon:'🎬',name:'Anime movie night',cost:80},
   {id:'r4',icon:'🐱',name:'Giant kitty plushie',cost:600}];
 const STARTERS=[...FIRST,...KITTY],SMALL=['r2','r1','k6','k1','r4'];
+const IPAD=rate=>({id:'ipad400',icon:'📱',name:'iPad',cost:400*rate});
 const fresh=()=>({v:1,kid:'',rate:100,goal:'rb10',updated:Date.now(),selfCap:50,weekCap:10,bigV:1,bigAt:Date.now(),
  acts:actsAt(100),actsV:2,tiersV:1,simpleV:1,
- rewards:[CARD(100),...SMALL.map(starter)],kitty:2,shopV:1,cardV:1,
+ queue:['ipad400'],rewards:[CARD(100),IPAD(100),...SMALL.map(starter)],kitty:2,shopV:1,cardV:1,
  closet:{},log:[]});
 
 let S;
@@ -638,6 +669,16 @@ function kittify(d){for(const r of d.rewards||[]){if(r.id==='r4'&&r.name==='New 
     for(const r of d.rewards||[])if(r.id==='rb10'&&r.name==='$10 Roblox card'){r.name='Roblox card';changed=true}
     if(changed)d.cfgAt=(d.cfgAt||0)+1;
     d.pointsOnlyV=1;
+  }
+  // One-time upgrade. Respect custom goals and previously edited rewards.
+  if(!Array.isArray(d.queue)){
+    d.queue=[];
+    if(d.rewards.some(r=>r.id==='rb10')&&(d.goal==='rb10'||!d.goal)){
+      let tablet=d.rewards.find(r=>r.id==='ipad400'||String(r.name||'').trim().toLowerCase()==='ipad');
+      if(!tablet){tablet=IPAD(d.rate);d.rewards.push(tablet)}
+      if(d.goal)d.queue.push(tablet.id);
+      else if(d.log.some(e=>e.type==='spend'&&/roblox/i.test(e.name||'')))d.goal=tablet.id;
+    }
   }
   return d}
 // big:true on a log entry says its points are in the bigger numbers (save() puts it on new ones). One without it comes
@@ -734,7 +775,7 @@ const herUsed=t=>{const d=new Date(t).toDateString();return S.log.reduce((n,e)=>
 // the price of what she owns, so there is nothing to keep in step with the log.
 // Clothing, furniture, homes and saved outfits share the same per-item merge.
 const LOOKS=Collection.all;
-const kpEarned=()=>Collection.adventTotal(S.closet)+(S.questWallet?.total||0)+S.log.reduce((n,e)=>ok(e)&&isGain(e)?n+xpOf(e):n,0);
+const kpEarned=()=>Collection.adventTotal(S.closet)+(S.questWallet?.total||0)+S.log.reduce((n,e)=>ok(e)&&isGain(e)?n+(e.kittyPts??xpOf(e)):n,0);
 const kpSpent=Collection.spent, dress=Collection.change;
 function mergeLooks(a,b){
   const c={...(b||{})};
@@ -897,10 +938,12 @@ const ago=t=>{const d=new Date(t),n=new Date();const same=d.toDateString()===n.t
   const tm=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
   return same?'Today '+tm:(d.toDateString()===y.toDateString()?'Yesterday '+tm:d.toLocaleDateString([], {month:'short',day:'numeric'}))};
 function line(e,controls){
-  const plus=isGain(e)&&e.pts>=0;
-  const desc=(e.type==='earn'?fmtQty(e.qty,e.unit):e.type==='bonus'?'Bonus':e.type==='cash'?'Paid out':'Treat')+(e.xp&&e.pts>0?` · ${num(e.xp)} XP`:'')+(e.by==='her'?(KID?' · you added it':' · she added it'):'');
+  const adjustment=e.type==='bonus',amount=adjustment?(e.pts||e.kittyPts||0):e.pts;
+  const wallets=adjustment?(!e.pts?'Kitty only':e.kittyPts===0?'Paw only':'Both · each'):'';
+  const plus=isGain(e)&&amount>=0;
+  const desc=(e.type==='earn'?fmtQty(e.qty,e.unit):e.type==='bonus'?wallets:e.type==='cash'?'Paid out':'Treat')+(e.xp&&e.pts>0?` · ${num(e.xp)} XP`:'')+(e.by==='her'?(KID?' · you added it':' · she added it'):'');
   const pill=e.pill?`<span class="pill wait">${esc(e.pill)}</span>`:e.status==='pending'?`<span class="pill wait">${KID?'Waiting for a grown-up':'Not counted yet'}</span>`:e.status==='no'?'<span class="pill no">Not counted</span>':'';
-  return `<li><span class="ic">${esc(e.icon)}</span><span class="what"><b>${esc(e.type==='cash'?'Paw points redeemed':e.name==='$10 Roblox card'?'Roblox card':e.name)}</b><small>${esc(desc)} · ${ago(e.t)}</small></span>${pill}<span class="pts ${plus?'plus':'minus'}">${plus?gain(e):'−'+num(Math.abs(e.pts))}</span>${controls||''}</li>`;
+  return `<li><span class="ic">${esc(e.icon)}</span><span class="what"><b>${esc(e.type==='cash'?'Paw points redeemed':e.name==='$10 Roblox card'?'Roblox card':e.name)}</b><small>${esc(desc)} · ${ago(e.t)}</small></span>${pill}<span class="pts ${plus?'plus':'minus'}">${plus?(adjustment?'+'+num(amount):gain(e)):'−'+num(Math.abs(amount))}</span>${controls||''}</li>`;
 }
 // Daily rewards have their own balance and never enter the paw-point log.
 const defaultPlan={bonus:50,rows:[
@@ -989,7 +1032,51 @@ $('questForm').onsubmit=e=>{
   S.questPlan={rows,paused:$('questPause').checked,bonus:$('questExtra').valueAsNumber};
   close('questOv');save(1);toast('Weekday quests saved',true);
 };
+function rewardList(){
+  return [...new Set([S.goal,...(S.queue||[])])].map(id=>S.rewards.find(r=>r.id===id)).filter(Boolean);
+}
+function setOrder(ids){
+  const list=[...new Set(ids)].filter(id=>S.rewards.some(r=>r.id===id));
+  S.goal=list.shift()||'';
+  S.queue=list;
+}
+function showOrder(){
+  const order=rewardList(),ids=order.map(r=>r.id);
+  $('rewardOrder').innerHTML=order.map((r,i)=>`<div>
+    <span>${i===0?'Now':i===1?'Next':'#'+(i+1)} · ${esc(r.icon)} ${esc(r.name)}<small>${num(r.cost)} paw points</small></span>
+    <button data-shift="-1" data-index="${i}" aria-label="Move ${esc(r.name)} up" ${i?'':'disabled'}>↑</button>
+    <button data-shift="1" data-index="${i}" aria-label="Move ${esc(r.name)} down" ${i===ids.length-1?'disabled':''}>↓</button>
+    <button data-shift="0" data-index="${i}" aria-label="Remove ${esc(r.name)} from order">✕</button></div>`).join('')||'Choose a first reward below.';
+  const pick=$('rewardPick'),old=pick.value;
+  pick.replaceChildren(...S.rewards.filter(r=>!ids.includes(r.id)).map(r=>new Option(r.name+' · '+num(r.cost),r.id)));
+  if([...pick.options].some(o=>o.value===old))pick.value=old;
+  $('queueExisting').disabled=pick.disabled=!pick.options.length;
+}
+$('rewardOrder').onclick=e=>{
+  const b=e.target.closest('[data-shift]');if(KID||!b||b.disabled)return;
+  const ids=rewardList().map(r=>r.id),i=+b.dataset.index,shift=+b.dataset.shift;
+  if(!shift)ids.splice(i,1);else [ids[i],ids[i+shift]]=[ids[i+shift],ids[i]];
+  setOrder(ids);save(1);
+};
+$('queueExisting').onclick=()=>{
+  if(KID||!$('rewardPick').value)return;
+  setOrder([...rewardList().map(r=>r.id),$('rewardPick').value]);save(1);
+};
+$('newGoalForm').onsubmit=e=>{
+  e.preventDefault();
+  const name=$('newGoalName').value.trim(),cost=$('newGoalCost').valueAsNumber;
+  if(KID||!name||!Number.isSafeInteger(cost)||cost<1)return;
+  const id=uid();
+  S.rewards.push({id,icon:'🎁',name,cost});
+  setOrder([...rewardList().map(r=>r.id),id]);save(1);renderParent(true);e.target.reset();
+  toast('Added '+name+' to the reward order');
+};
+function showNext(next){
+  $('upNext').hidden=!next;
+  $('upNext').textContent=next?`Up next · ${next.icon} ${next.name} · ${num(next.cost)} paw points`:'';
+}
 function render(){
+  showNext(rewardList()[1]);
   drawQuests();
   if(localKid)return renderKid({...kidSummary(),selfCap:0,wishes:S.ideas||[]});
   const name=S.kid.trim();
@@ -1147,12 +1234,16 @@ $('shop').addEventListener('click',e=>{
   const am=e.target.closest('[data-aim]');if(am){if(KID)kidPick(am.dataset.aim);return}
   if(e.target.closest('[data-newrw]')){openNewRw('','');return}
   const g=e.target.closest('[data-goal]');
-  if(g){S.goal=S.goal===g.dataset.goal?'':g.dataset.goal;save(1);return}
+  if(g){
+    const id=g.dataset.goal;
+    setOrder([...(S.goal===id?[]:[id]),...rewardList().map(r=>r.id).filter(x=>x!==id)]);
+    save(1);return
+  }
   const by=e.target.closest('[data-buy]');
   if(by){const r=S.rewards.find(x=>x.id===by.dataset.buy);if(!r||avail()<r.cost)return;
     message(okPic(r.img)?{img:r.img}:r.icon,`Give ${r.name}?`,`This uses ${num(r.cost)} of ${num(avail())} paw points.`,[{t:'Not yet'},{t:'Give it',hot:1,fn:()=>{
       remember();S.log.unshift({id:uid(),t:Date.now(),type:'spend',name:r.name,icon:r.icon,pts:r.cost,status:'ok'});
-      if(S.goal===r.id)S.goal='';save();boom();toast(`Treat time: ${r.name}`,true)}}]);return}
+      setOrder(rewardList().filter(x=>x.id!==r.id).map(x=>x.id));save(1);boom();toast(`Treat time: ${r.name}`,true)}}]);return}
 
 });
 $('payAdult').onclick=()=>{cash=1;showCash();open('cashOv')};
@@ -1174,6 +1265,8 @@ $('openParent').onclick=()=>{if(KID)return;renderParent(true);$('parent').classL
 function closeParent(){$('parent').classList.remove('on');render()}
 $('closeParent').onclick=closeParent;
 function renderParent(full){
+  showOrder();
+  $('pointBalances').textContent=num(avail())+' paw points · '+num(cafeNow().left)+' kitty points';
   renderFam();renderKidBox();
   if(!full)return;
   $('edActs').innerHTML=S.acts.map(a=>{const T=a.unit==='hour'&&Array.isArray(a.tiers)?a.tiers:[];
@@ -1197,7 +1290,7 @@ function bindEditor(box,list,blank){
   box.addEventListener('click',e=>{
     if(!e.target.closest('[data-del]'))return;
     const id=e.target.closest('[data-id]').dataset.id;const arr=list();const i=arr.findIndex(x=>x.id===id);
-    const gone=arr.splice(i,1)[0];save(1);renderParent(true);
+    const gone=arr.splice(i,1)[0];if(arr===S.rewards)setOrder(rewardList().map(r=>r.id));save(1);renderParent(true);
     undoSnap=null;toast(`Removed ${gone.name}`,false);
   });
 }
@@ -1231,9 +1324,12 @@ $('sName').oninput=e=>{S.kid=e.target.value;save(1)};
 $('sMax').oninput=e=>{const v=+e.target.value;if(e.target.value===''||!(v>=0))return;S.weekCap=Math.round(v*100)/100;save(1);rateNote()};
 $('sRate').oninput=e=>{const v=Math.round(+e.target.value);if(v>=1){S.rate=v;save(1);rateNote()}};
 $('bGo').onclick=()=>{
-  const p=Math.round(+$('bPts').value);if(!p)return;
-  remember();S.log.unshift({id:uid(),t:Date.now(),type:'bonus',name:$('bWhy').value.trim()||(p>0?'Bonus points':'Points taken away'),icon:p>0?'🌟':'⚠️',pts:p,status:'ok'});
-  $('bPts').value='';$('bWhy').value='';save();renderParent(true);toast(`${p>0?'+':''}${num(p)} points`,true);
+  const p=+$('bPts').value,which=$('bonusWallet').value;
+  if(KID||!Number.isSafeInteger(p)||!p)return;
+  const pts=which==='kitty'?0:p,kittyPts=which==='paw'?0:p;
+  if(p<0&&((pts&&avail()+pts<0)||(kittyPts&&cafeNow().left+kittyPts<0))){toast('Not enough points in that balance');return}
+  remember();S.log.unshift({id:uid(),t:Date.now(),type:'bonus',name:$('bWhy').value.trim()||(p>0?'Bonus points':'Points taken away'),icon:p>0?'🌟':'⚠️',pts,kittyPts,status:'ok'});
+  $('bPts').value='';$('bWhy').value='';save();renderParent(true);toast(`${p>0?'+':''}${num(p)} ${which==='both'?'to each balance':which+' points'}`,true);
 };
 $('copyBk').onclick=async()=>{
   const txt=JSON.stringify(S);
@@ -1489,12 +1585,12 @@ const ST={new:'Sent to your grown-ups 💌',seen:'Your grown-ups saw this ♡',s
 function kidSummary(){
   const g=S.rewards.find(r=>r.id===S.goal),pick=({id,name,icon,cost,img,first})=>({id,name,icon,cost,img:okPic(img)?img:undefined,first});
   return JSON.parse(JSON.stringify({cafe:F.cafe,kid:S.kid.trim(),bal:avail(),rate:Math.max(1,S.rate),life:lifetime(),step:STEP,kp:kpEarned(),closet:S.closet||{},
-    goal:g?pick(g):null,rewards:S.rewards.map(pick),
+    goal:g?pick(g):null,queue:S.queue,rewards:S.rewards.map(pick),
     acts:S.acts.map(({id,icon,name,pts,unit,tiers})=>({id,icon,name,pts,unit,tiers:tiersOf({unit,tiers}).length?tiersOf({unit,tiers}):undefined})),
     selfCap:capOf(),selfDay:new Date().toDateString(),selfUsed:herUsed(Date.now()),
     week:weekOf(Date.now()),weekMax:weekMax(),weekUsed:weekUsed(Date.now()),
     note:S.note&&S.note.text?{text:S.note.text,sticker:S.note.sticker||'',t:S.note.t||0}:null,
-    recent:S.log.filter(e=>e.status==='ok'||(e.status==='pending'&&e.by==='her')).slice(0,15).map(({id,t,type,name,icon,qty,unit,pts,xp,status,by})=>({id,t,type,name,icon,qty,unit,pts,xp,status,by}))}));
+    recent:S.log.filter(e=>e.status==='ok'||(e.status==='pending'&&e.by==='her')).slice(0,15).map(({id,t,type,name,icon,qty,unit,pts,kittyPts,xp,status,by})=>({id,t,type,name,icon,qty,unit,pts,kittyPts,xp,status,by}))}));
 }
 function kidSchedule(){if(!S.kidKey||!F.ready)return;const j=JSON.stringify(kidSummary());if(j===K.last||j===K.next)return;K.next=j;clearTimeout(K.t);K.t=setTimeout(()=>{K.next='';kidPush(j)},900)}
 async function kidPush(j){if(!F.ready||!S.kidKey)return;try{await kdb().doc(S.kidKey).update({...JSON.parse(j),updatedAt:Date.now()});K.last=j}catch(e){}}
@@ -1531,7 +1627,7 @@ function kidAbsorb(d){
   let pr=pk&&S.rewards.find(r=>r.id===pk.id);
   // she picked a starter treat just before the shop got smaller: put it back for her
   if(pk&&!pr&&(d.rewards||[]).some(r=>r&&r.id===pk.id)){const o=STARTERS.find(r=>r.id===pk.id);if(o){pr=starter(o.id);S.rewards.push(pr);cfg=true}}
-  if(pr&&S.goal!==pr.id){S.goal=pr.id;cfg=true}
+  if(pr&&S.goal!==pr.id){setOrder([pr.id,...rewardList().map(r=>r.id)]);cfg=true}
   if(got.length)S.log.sort((x,y)=>y.t-x.t);
   if(got.length||cfg||worn)save(cfg?1:0);
   const who=S.kid.trim()||'She';
@@ -1650,6 +1746,7 @@ function renderKid(v){
   // An older parent device may still send the previous gift card label.
   const clean=r=>r?.id==='rb10'&&r.name==='$10 Roblox card'?{...r,name:'Roblox card'}:r;
   v={...v,goal:clean(v.goal),rewards:(v.rewards||[]).map(clean)};
+  showNext(v.rewards.find(r=>r.id===v.queue?.[0]));
   K.v=v;K.name=v.kid||'';
   const t=K.name?K.name+"'s Little Kitty Cafe":'Little Kitty Cafe';$('title').textContent=t;document.title=t;
   const est=kidEst(v),a=Math.max(0,(v.bal||0)+est.add),rate=Math.max(1,v.rate||100),goal=kidGoal(v);
