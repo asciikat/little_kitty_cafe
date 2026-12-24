@@ -208,6 +208,10 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 <link rel="stylesheet" href="kitty.css">
 <link rel="stylesheet" href="cafe.css">
 <style>
+.tools{flex-wrap:wrap}
+#undoCafe{padding:5px 9px;font-size:15px;min-height:34px}
+#undoBar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px}
+#undoBar button,#undoSettings{font-size:15px;padding:8px 12px}
 #modeBar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:14px auto;padding:0 12px}
 #modeBar button{font-size:15px;padding:9px 14px}
 #modeBar a{color:var(--ink);font-weight:800}
@@ -253,6 +257,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 <main>
 <section class="band"><div class="wrap">
   <div id="modeBar" hidden><button id="modeSwitch" class="ghost">🔒 Kids mode</button><a href="#wishBand" id="ideaLink">💌 My ideas</a></div>
+  <div id="undoBar" hidden><button class="ghost" id="undoLast"></button><button class="ghost" id="redoLast">↷ Redo</button></div>
   <div class="do">
     <p class="ko" id="kidHello" style="margin:0 0 14px;font-weight:800;font-size:19px"></p>
     <div class="notec ko" id="noteCard" hidden><span class="stk" id="noteStk"></span><div><b>A note for you<span class="newtag" id="noteNew" hidden>New!</span></b><p id="noteTxt"></p><small id="noteWhen"></small></div></div>
@@ -367,7 +372,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
     <div class="tools">
       <h2 id="upT">Kitty closet</h2>
       <b id="upKp" class="kitty-money"></b>
-      <button class="done" data-close>Done</button>
+      <button id="undoCafe" class="ghost" hidden>↶ Undo</button><button class="done" data-close>Done</button>
     </div>
     <div id="categories"></div>
     <div id="studio">
@@ -394,7 +399,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 
 <!-- parent panel -->
 <div id="parent" role="dialog" aria-modal="true" aria-labelledby="pT"><div class="band"><div class="wrap">
-  <div class="top"><h1 id="pT">Settings</h1><button id="closeParent">Done</button></div>
+  <div class="top"><h1 id="pT">Settings</h1><button class="ghost" id="undoSettings" hidden>↶ Undo</button><button id="closeParent">Done</button></div>
 
   <div class="pp" id="famBox" hidden>
     <h2>Share with family</h2>
@@ -671,7 +676,61 @@ function mergeLooks(a,b){
 
 // ---------- save / sync ----------
 let saveT;
-function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Browser storage is full. Save a backup in Settings.')}}
+// Each page load and PIN transition starts a new history. Store only changed fields.
+const past=[],future=[];
+const snapshot=state=>Object.fromEntries(Object.keys(state)
+  .filter(k=>!['updated','cfgAt'].includes(k)&&(!localKid||['closet','ideas'].includes(k)))
+  .map(k=>[k,JSON.stringify(state[k])]));
+let baseline=localMode?snapshot(S):{},typing=null;
+document.addEventListener('focusout',()=>{typing=null});
+function showHistory(){
+  const last=past.at(-1);
+  $('undoBar').hidden=!last&&!future.length;
+  $('undoLast').hidden=$('undoSettings').hidden=!last;
+  $('redoLast').hidden=!future.length;
+  $('undoCafe').hidden=!last?.keys.includes('closet');
+  if(last){
+    const label=last.keys.includes('log')?'points':last.keys.includes('ideas')?'wish list':
+      last.keys.includes('closet')?'kitty change':last.keys.includes('goal')?'prize change':'edit';
+    $('undoLast').textContent='↶ Undo '+label;
+  }
+}
+function track(state){
+  if(!localMode)return;
+  const after=snapshot(state);
+  const keys=[...new Set([...Object.keys(baseline),...Object.keys(after)])].filter(k=>baseline[k]!==after[k]);
+  if(!keys.length)return;
+  const field=document.activeElement?.matches('input,textarea')?document.activeElement:null;
+  const pick=obj=>Object.fromEntries(keys.map(k=>[k,obj[k]]));
+  if(field&&field===typing&&past.at(-1)?.keys.join()===keys.join())past.at(-1).after=pick(after);
+  else past.push({keys,before:pick(baseline),after:pick(after)});
+  typing=field;
+  if(past.length>20)past.shift();
+  future.length=0;
+  baseline=after;
+  showHistory();
+}
+function rewind(redo=false){
+  const from=redo?future:past,to=redo?past:future,step=from.at(-1);
+  if(!localMode||!step)return;
+  const next={...S,updated:Date.now()};
+  for(const key of step.keys){
+    if(localKid&&!['ideas','closet'].includes(key))return;
+    const value=(redo?step.after:step.before)[key];
+    if(value===undefined)delete next[key];else next[key]=JSON.parse(value);
+  }
+  try{
+    if(unlocked&&JSON.parse(localStorage.getItem(lockKey))?.stamp!==lock.stamp){location.reload();return}
+    localStorage.setItem(KEY,JSON.stringify(next));
+  }catch{toast('Could not save this change');return}
+  to.push(from.pop());typing=null;S=next;baseline=snapshot(S);
+  showHistory();render();
+  if($('parent').classList.contains('on'))renderParent(true);
+  toast(redo?'Redone':'Undone');
+}
+$('undoLast').onclick=$('undoSettings').onclick=$('undoCafe').onclick=()=>rewind();
+$('redoLast').onclick=()=>rewind(true);
+function store(){try{localStorage.setItem(KEY,JSON.stringify(S));track(S)}catch(e){toast('Browser storage is full. Save a backup in Settings.')}}
 function save(cfg){
   if(localKid)return;
   if(unlocked && JSON.parse(localStorage.getItem(lockKey))?.stamp!==lock.stamp){location.reload();return}
@@ -741,7 +800,7 @@ function saveKidField(field,value){
   const next={...S,[field]:value,updated:Date.now()};
   try{localStorage.setItem(KEY,JSON.stringify(next))}
   catch{toast('No room to save. Ask a grown-up for help.');return false}
-  S=next;
+  track(next);S=next;
   render();
   return true;
 }
@@ -879,8 +938,8 @@ function toast(msg,canUndo){
   $('tMsg').textContent=msg;$('tUndo').style.display=canUndo?'':'none';
   $('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),5000);
 }
-const remember=()=>{undoSnap=JSON.stringify(S.log)};
-$('tUndo').onclick=()=>{if(!undoSnap)return;const old=JSON.parse(undoSnap),was=new Set(old.map(e=>e.id)),now=new Set(S.log.map(e=>e.id));
+const remember=()=>{if(localMode)return;undoSnap=JSON.stringify(S.log)};
+$('tUndo').onclick=()=>{if(localMode)return rewind();if(!undoSnap)return;const old=JSON.parse(undoSnap),was=new Set(old.map(e=>e.id)),now=new Set(S.log.map(e=>e.id));
   S.gone=(S.gone||[]).filter(id=>!was.has(id)).concat([...now].filter(id=>!was.has(id)));
   for(const e of old){const c=S.log.find(x=>x.id===e.id);if(c&&c.status!==e.status)e.m=Date.now()}
   S.log=old;undoSnap=null;save();toast('Undone')};
@@ -1404,7 +1463,7 @@ const wsPrev=()=>{const c=Math.round(+$('wsCost').value)||0;$('wsPrev').textCont
 $('wsCost').oninput=wsPrev;
 $('wsGo').onclick=async()=>{
   const c=Math.round(+$('wsCost').value);if(!(c>=1)||!wsCur)return;const w=wsCur;
-  S.rewards.push({id:'w'+w.id,icon:w.icon,name:w.name.slice(0,30),cost:c});save(1);close('wsOv');
+  S.rewards.push({id:'w'+w.id,icon:w.icon,name:w.name.slice(0,30),cost:c});if(!localMode)save(1);close('wsOv');
   try{await wishEdit(S.kidKey,l=>l.map(x=>x.id===w.id?{...x,status:'shop',cost:c}:x));toast(`${w.name} is in the shop for ${num(c)} points`)}catch(e){toast('Added to the shop')}
 };
 // her page
