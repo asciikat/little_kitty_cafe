@@ -126,10 +126,14 @@ const fullDoc=async()=>{
 const bigger=async()=>{
   const log=mk(450,MIX).map(({big,name,icon,qty,unit,...e},i)=>i<400?{...e,name,icon,qty,unit}:e),{bigV,bigAt,...old}=cafe(log);
   const A=await dev('grow@gmail.com',U,{width:820,height:1180},old);
-  const want=sums(log).split(' ').map((x,i)=>i<3?x*5:+x).join(' '); // shown() counts what was paid out from its dollars, so that one stays
+  // All four totals are now displayed in points, including the payout.
+  const want=sums(log).split(' ').map(x=>x*5).join(' ');
   check('bigger: all of a long history grows, and dollars stay',await shown(A)===want,await shown(A)+' / '+want);
   await add(A,'b2');await A.reload();
-  const s=await saved(A);check('bigger: once, and every entry is kept',await bal(A)===String(+want.split(' ')[0]+25)&&s.rate===100&&s.log.length===451&&s.log.every(e=>e.big===true),await bal(A));
+  const s=await saved(A);
+  const payout=entries=>entries.filter(e=>e.status==='ok'&&e.type==='cash').reduce((sum,e)=>sum+e.pts,0);
+  check('bigger: cash value is unchanged after saving and reopening',payout(s.log)/s.rate===payout(log)/old.rate);
+  check('bigger: once, and every entry is kept',await bal(A)===String(+want.split(' ')[0]+25)&&s.rate===100&&s.log.length===451&&s.log.every(e=>e.big===true),await bal(A));
 };
 
 await Promise.all([onePhone,twoPhones,startOver,fullDoc,bigger].map(f=>f().catch(e=>check(f.name+' ran to the end',false,e.message.split('\n')[0]))));

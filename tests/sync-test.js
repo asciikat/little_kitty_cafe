@@ -103,6 +103,7 @@ await W(1800);
 check('her page shows the pictures',(await Kd.$$('#shop img.pic')).length===2);
 
 // ---- wish list still works
+await Kd.selectOption('#wishKind','gift');
 await Kd.click('[data-wi="🦄"]');await Kd.fill('#wName','Unicorn plushie');await Kd.fill('#wWhy','It sparkles');await Kd.click('#wGo');await W(500);await dismiss(Kd);
 await W(400);
 check('grown-up sees her wish',(await A.$$eval('#wishes .rw h3',e=>e.map(x=>x.textContent))).includes('Unicorn plushie'));
