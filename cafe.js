@@ -18,7 +18,8 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
   };
   const icon=id=>`<svg viewBox="0 0 64 64" aria-hidden="true" stroke="#502137" fill="none" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round">${signs[id]}</svg>`;
   document.querySelectorAll('[data-picnic]').forEach(el=>el.innerHTML=icon(el.dataset.picnic));
-  const productIcon=l=>isClothes(l)?KittyArt.icon(l.id):RoomArt.item(l.id,'icon');
+  const advancedItem=l=>l.permanent||l.requires;
+  const productIcon=l=>advancedItem(l)?Adventures.icon(l):isClothes(l)?KittyArt.icon(l.id):RoomArt.item(l.id,'icon');
   const filterButton=(id,label,current)=>`<button data-filter="${id}" aria-pressed="${id===current}">${label}</button>`;
   let mode='room',filter='all',action='',actionTimer,move=null,night=false,garden=false;
   let entry=null,drag=null;
@@ -27,10 +28,12 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
   const verbs={bed:'Nap',fish:'Make faces',gift:'Open present',desk:'Play a game',lamp:'Change lighting',plush:'Dance',pillow:'Nap',lights:'Change lighting',blanket:'Nap'};
   function world(c,editor) {
     const w=wearing(c),outside=!editor && garden;
-    const scene=outside?GardenArt('park'):RoomArt.background(night,w.castle?'castle':w.studio?'studio':'');
+    const holiday=w.japan&&(!editor||mode==='advanced');
+    const scene=holiday?Adventures.japan(night,!!action):outside?GardenArt('park'):RoomArt.background(night,w.castle?'castle':w.studio?'studio':'');
     const active=editor?'':action;
     let result=`<div class="backdrop">${scene}</div>`;
     for(const [id,p] of Object.entries(RoomArt.pieces)){
+      if(holiday)break;
       if(outside&&id!=='fish')continue;
       if(id!=='bed'&&!w[id])continue;
       const moving=editor&&move?.id===id;
@@ -48,7 +51,7 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
       for(const item of clothes)if(item.slot==='hand')delete w[item.id];
     }
     const tag=editor?'div':'button';
-    result+=`<${tag} class="pet" ${editor?'':'id="kit" aria-label="Play with kitty"'}>${KittyArt.cat(w,active)}</${tag}>`;
+    result+=`<${tag} class="pet ${w.teddy?'giant':''}" ${editor?'':'id="kit" aria-label="Play with kitty"'}>${KittyArt.cat(w,active)}</${tag}>`;
     return result;
   }
   const activity=[
@@ -93,7 +96,9 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
     if(id==='lamp'||id==='lights')switchLight();
     else react(({bed:'sleep',blanket:'sleep',pillow:'sleep',gift:'gift',fish:'fish',desk:'game',plush:'dance'})[id]);
   };
-  $('outside').onclick=()=>{garden=!garden;render()};
+  $('outside').onclick=()=>{
+    if(wearing(read().c).japan){garden=false;apply([{look:'japan',on:0}]);return}
+    garden=!garden;render()};
   $('timeOfDay').onclick=switchLight;
   $('playGo').onclick=()=>{
     $('games').hidden=!$('games').hidden;
@@ -129,6 +134,7 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
     entry?.focus({preventScroll:true});
     $('mirror').innerHTML=$('ups').innerHTML='';
   });
+  $('adventureGo').onclick=()=>start('advanced');
   $('pawGo').onclick=()=>start('sell');
   $('roomGo').onclick=()=>start('room');
   $('cafeGo').onclick=()=>start('closet');
@@ -138,8 +144,9 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
   function tile(l,c,w,left) {
     const id=l.id,have=owned(c,id),on=w[id];
     const price=`<span class="price">${icon('bow')}${money(l.pts)}</span>`;
-    const cap=have?(on?equipLabel(l):'Owned'):price;
+    const cap=l.slot==='trip'&&have?(on?'Go home':'Fly to Japan'):have?(on?equipLabel(l):'Owned'):price;
     const card=`<i class="sample">${productIcon(l)}</i><span class="itemName">${l.name}</span><span class="tagline">${cap}</span>`;
+    const info=mode==='advanced'&&!have&&left>0&&left<l.pts?`<small>${money(l.pts-left)} to go</small>`:'';
     const attrs=have?`data-wear="${id}" data-on="1" aria-pressed="${!!on&&(!l.options||on===1)}"`:`data-get="${id}"`;
     const extra=have&&l.options?`<button class="alt" data-wear="${id}" data-on="2" aria-pressed="${on===2}">${l.options[1]}</button>`:'';
     const rearrange=on&&l.slot==='room'&&filter==='owned'&&id!=='blanket'?
@@ -147,8 +154,8 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
     if(mode==='sell')return `<div class="tile" data-look="${id}">
       <button class="item" data-sell="${id}"><i class="sample">${productIcon(l)}</i>
       <span class="itemName">${l.name}</span><span class="tagline">Sell · +${money(Collection.resale(l))} ${icon('bow')}</span></button></div>`;
-    return `<div class="tile ${on?'selected':''} ${!have&&left<l.pts?'costly':''}" data-look="${id}">
-      <button class="item" ${attrs}>${card}</button>${extra}${rearrange}</div>`;
+    return `<div class="tile ${advancedItem(l)?'special':''} ${on?'selected':''} ${!have&&left<l.pts?'costly':''}" data-look="${id}">
+      <button class="item" ${attrs}>${card}${info}</button>${extra}${rearrange}</div>`;
   }
 
   function looks(c) {
@@ -163,12 +170,12 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
     }).join('');
   }
   function renderEditor({c,left}){
-    const w=wearing(c),closet=mode==='closet',shop=mode==='shop',homes=mode==='home',sell=mode==='sell';
+    const w=wearing(c),closet=mode==='closet',shop=mode==='shop',homes=mode==='home',sell=mode==='sell',advanced=mode==='advanced';
     if(move&&!w[move.id])move=null;
     const cats=[['shop','Café shop'],['closet','Dress up'],['room','Decorate'],['home','Houses'],['sell','Sell']];
     $('categories').innerHTML=cats.map(([id,label])=>`<button data-mode="${id}" aria-pressed="${mode===id}">${label}</button>`).join('');
     $('studio').classList.toggle('closet',closet||sell);
-    $('upT').textContent={shop:'Kitty Café',closet:'Kitty closet',room:'My bedroom',home:'House upgrades',sell:'Second Hand Paw Shop'}[mode];
+    $('upT').textContent={advanced:'Kitty upgrades & travel',shop:'Kitty Café',closet:'Kitty closet',room:'My bedroom',home:'House upgrades',sell:'Second Hand Paw Shop'}[mode];
     const mirror=$('mirror');
     mirror.className=closet||sell?'runway':'world editing';
     if(closet||sell){
@@ -176,16 +183,18 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
     }else if(!drag)mirror.innerHTML=world(c,true);
     if(sell)mirror.insertAdjacentHTML('beforeend','<div class="awning"></div><div class="counter">🐾 Half back in kitty points 🐾</div>');
     const buttons=$('editActions');
-    if(sell)buttons.innerHTML='<span>Tap an item to see the offer before you sell.</span>';
+    if(advanced)buttons.innerHTML='<span>'+ (filter==='trip'?'Japan · Mount Fuji & the cherry blossoms':w.japan?'Japan · Tap your kitty for fireworks!':'Keep your clothes. Each style comes with a collectible.')+'</span>';
+    else if(shop)buttons.innerHTML='<button id="upgradeLink" data-mode="advanced">✨ Kitty upgrades &amp; travel</button>';
+    else if(sell)buttons.innerHTML='<span>Tap an item to see the offer before you sell.</span>';
     else if(closet){
       const empty=!clothes.some(l=>w[l.id]);
       buttons.innerHTML=`<button id="clearLook" ${empty?'disabled':''}>Take all off</button><button id="saveLook" ${empty?'disabled':''}>Save look</button>`;
     }else buttons.innerHTML=move?moveButtons():`<span>${homes?'Choose a home. Your furniture comes too.':(all.some(l=>l.slot==='room'&&w[l.id]&&l.id!=='blanket')?'Drag a decoration or tap an item below.':'Tap any item to try it in your bedroom.')}</span>`;
-    const filters=sell?[['all','All'],['wear','Wear'],['hold','Hold'],['room','Room'],['home','Houses']]:closet?[['all','All'],['wear','Wear'],['hold','Hold'],['owned','My things'],['saved','Looks']]:
+    const filters=advanced?[['all','Styles'],['buddy','Collectibles'],['trip','Travel']]:sell?[['all','All'],['wear','Wear'],['hold','Hold'],['room','Room'],['home','Houses']]:closet?[['all','All'],['wear','Wear'],['hold','Hold'],['owned','My things'],['saved','Looks']]:
       shop?[['all','All'],['room','Room'],['wear','Wear'],['hold','Hold'],['owned','My things']]:
       homes?[['all','Homes'],['owned','My things']]:[['all','Room shop'],['owned','My things']];
     $('filters').innerHTML=filters.map(([id,label])=>filterButton(id,label,filter)).join('');
-    let list=all.filter(l=>sell?owned(c,l.id):closet?isClothes(l):shop?l.slot!=='home':l.slot===mode);
+    let list=all.filter(l=>advanced?l.slot===(filter==='all'?'style':filter)&&(!l.requires||owned(c,l.requires)):sell?!l.permanent&&owned(c,l.id):advancedItem(l)?false:closet?isClothes(l):shop?l.slot!=='home':l.slot===mode);
     if(shop)list=[...list.filter(l=>l.slot==='room'),...list.filter(isClothes)];
     if(filter==='wear')list=list.filter(l=>isClothes(l)&&l.slot!=='hand');
     if(filter==='hold')list=list.filter(l=>l.slot==='hand');
@@ -196,10 +205,14 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
     const before=document.activeElement;
     const focused=box.contains(before)?before.closest('[data-look]')?.dataset.look:null;
     const base=homes?`<div class="tile ${w.studio||w.castle?'':'selected'}"><button class="item" data-starter><i class="sample">${icon('house')}</i><span class="itemName">First room</span><span class="tagline">Free</span></button></div>`:'';
+    box.classList.toggle('travelCards',advanced&&filter==='trip');
     box.innerHTML=filter==='saved'?looks(c):base+list.map(l=>tile(l,c,w,left)).join('');
-    if(!box.childElementCount)box.innerHTML=sell?'<div class="nothing">Nothing to sell here yet. <button data-mode="shop">Visit Kitty Café</button></div>':'<div class="nothing">Your collection will appear here. <button data-filter="all">Browse items</button></div>';
+    if(advanced&&filter==='trip'){
+      box.querySelector('.sample').innerHTML='<div class="postcard">'+Adventures.japan(night,false)+'</div>';
+    }
+    if(!box.childElementCount)box.innerHTML=advanced?'<div class="nothing">Unlock a style to meet its floating companion. <button data-filter="all">See styles</button></div>':sell?'<div class="nothing">Nothing to sell here yet. <button data-mode="shop">Visit Kitty Café</button></div>':'<div class="nothing">Your collection will appear here. <button data-filter="all">Browse items</button></div>';
     if(focused)box.querySelector('[data-look="'+focused+'"] '+(before.dataset.on==='2'?'.alt':'.item'))?.focus({preventScroll:true});
-    $('tip').textContent=sell?'Selling removes the item from My things. Your paw points stay safe.':filter==='saved'?'Save an outfit, then tap it to wear it again.':
+    $('tip').textContent=advanced?(filter==='trip'?'One ticket, unlimited visits. Tap Home to return.':filter==='buddy'?'Mix and match. Sold companions can be bought back here.':'Tap a style to preview it. Tap an active style to go back to Tabby.'):sell?'Selling removes the item from My things. Your paw points stay safe.':filter==='saved'?'Save an outfit, then tap it to wear it again.':
       filter==='owned'?'Tap a checked item to take it off. It stays in My things.':
       (kid?'Every point you earn':'Every point she earns')+' is also a kitty point. Paw points stay safe for prizes.';
   }
@@ -210,8 +223,9 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
       $(id).hidden=!!state.off;
     }
     $('dock').hidden=$('cafeGo').hidden=!!state.off;
-    $('outside').innerHTML=icon(garden?'house':'flower')+(garden?'Bedroom':'Garden');
-    $('timeOfDay').hidden=garden;
+    const away=wearing(state.c).japan;
+    $('outside').innerHTML=away?icon('house')+'Home':icon(garden?'house':'flower')+(garden?'Bedroom':'Garden');
+    $('timeOfDay').hidden=garden&&!away;
     $('timeOfDay').innerHTML=icon(night?'sun':'moon');
     $('timeOfDay').setAttribute('aria-label',night?'Switch to day':'Switch to night');
     $('scene').innerHTML=world(state.c,false);
@@ -234,12 +248,13 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
       if(now.left<l.pts||owned(now.c,l.id))return;
       move=null;
       if(await apply([{look:l.id,on:1,get:1}])){
+        if(l.slot==='trip'){$('upOv').querySelector('[data-close]').click();react('happy')}
         celebrate();toast(l.name+' added to My things!');
       }
     }}]:[{t:'Keep looking',hot:1}];
     const preview=Collection.change(c,{look:l.id,on:1,get:1},Infinity);
     dialog('',l.name+' · '+price,l.description+' '+cost,choices);
-    $('msgIc').innerHTML=isClothes(l)?
+    $('msgIc').innerHTML=isClothes(l)||l.slot==='style'||l.slot==='buddy'?
       `<div class="tryPet">${KittyArt.cat(wearing(preview),'')}</div>`:
       `<div class="world tryRoom">${world(preview,false).replace('id="kit"','')}</div>`;
     $('msgIc').querySelectorAll('button').forEach(b=>b.tabIndex=-1);
@@ -276,7 +291,9 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
     }
     if(wear){
       move=null;
-      await apply([{look:wear,on:w[wear]===+on?0:+on}]);return;
+      await apply([{look:wear,on:w[wear]===+on?0:+on}]);
+      if(wear==='japan'){$('upOv').querySelector('[data-close]').click();if(!w.japan)react('happy')}
+      return;
     }
     if(b.hasAttribute('data-starter')){
       await apply(all.filter(l=>l.slot==='home'&&w[l.id]).map(l=>({look:l.id,on:0})));return;

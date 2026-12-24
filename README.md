@@ -89,3 +89,9 @@ On the local version, use Undo and Redo below the bedroom for up to 20 recent ch
 ## Daily Kitty Quests
 
 On the local site, tap **Edit quests** beside Daily Kitty Quests in the grown-up view. Add, remove or rename tasks, change their kitty points, set the completion bonus (zero switches it off), or pause for holidays. The default seven tasks give 150 kitty points plus 50 for finishing all seven. Kids can tick off each task once per local weekday. Completed tasks keep their original points. Weekends are off. Quests do not affect paw points, XP, the weekly reward limit or the real-world rewards log. Undo is available in the current session.
+
+## Kitty upgrades & travel
+
+Select Kitty upgrades & travel below the bedroom or inside Café shop. Preview a style and buy it once. Select it again to switch back to the tabby. Styles leave the wardrobe, saved outfits and house intact. Each style includes a floating collectible. Mix them in Collectibles, sell them for half their individual value, or buy them back there. Styles and tickets stay unlocked.
+
+Travel opens the Japan postcard. A single 3,200 kitty point ticket covers unlimited visits. Tap the cat for fireworks, switch day and night, and use Home to return to the bedroom. The eight styles and Japan together cost 12,950 kitty points. No paw points are spent.

@@ -215,3 +215,38 @@ body:has(.ov.on),body:has(#parent.on){overflow:hidden}
  .item[data-sell] .tagline{white-space:nowrap;padding:5px;font-size:13px;gap:3px}
  .item[data-sell] .tagline svg{display:none}
 }
+
+/* Holiday scenery and style companions */
+.pet.giant{left:26%;width:48%;top:0;height:100%}
+#categories button[data-mode=advanced]{flex:1.2}
+#editActions #upgradeLink{background:#ffda81}
+#ups .tile.special{background:linear-gradient(155deg,#fff2ca,#fce4f5 57%,#e7dbff)}
+#ups .special .itemName{font-size:15px}
+#ups .special .sample{height:84px}
+#ups .special small{font-size:12px;line-height:1.1}
+.paw-float{animation:float-paw 2.5s ease-in-out infinite}
+.jp-petal{animation:drift-jp 7s linear infinite}
+.jp-clouds{animation:clouds-jp 14s ease-in-out infinite alternate}
+.jp-lamp{animation:swing-jp 3s ease-in-out infinite alternate}
+.jp-train{animation:train-jp 11s linear infinite}
+.jp-burst{animation:burst-jp 2.6s ease-out infinite both}
+@keyframes float-paw{50%{transform:translateY(-25px) rotate(13deg)}}
+@keyframes clouds-jp{to{transform:translateX(110px)}}
+@keyframes swing-jp{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes train-jp{from{transform:translateX(-370px)}to{transform:translateX(1140px)}}
+@keyframes drift-jp{0%{transform:translate(50px,-20px)}50%{transform:translate(-20px,240px) rotate(235deg)}100%{transform:translate(-100px,520px) rotate(590deg)}}
+@keyframes burst-jp{0%,80%,100%{opacity:0;transform:scale(.05)}12%{opacity:1}65%{opacity:0;transform:scale(1.4) translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.paw-float,.jp-petal,.jp-clouds,.jp-lamp,.jp-train,.jp-burst{animation:none}}
+#ups.travelCards{grid-template-columns:minmax(0,1fr)}
+#ups.travelCards .sample{width:100%;height:auto}
+.postcard{width:min(100%,320px);aspect-ratio:1080/500;border-radius:12px;overflow:hidden}
+.postcard svg{display:block}
+@media(prefers-reduced-motion:no-preference){
+ .buddyskater{animation:board-pop 3s ease-in-out infinite}
+ .buddysurf,.buddyroyal{animation:star-spin 5s ease-in-out infinite}
+ .buddyspirit,.buddyrock{animation:fire-pop 1.8s ease-in-out infinite}
+ .buddyteddy{animation-duration:3.6s}
+}
+@keyframes board-pop{0%,80%,100%{transform:translateY(27px)}40%{transform:translateY(-22px) rotate(-20deg) scaleY(-1)}}
+@keyframes star-spin{0%,55%{transform:rotate(0)}80%{transform:translateY(-21px) rotate(360deg)}100%{transform:rotate(360deg)}}
+@keyframes fire-pop{50%{transform:translateY(-13px) scale(.87,1.22) rotate(8deg)}}

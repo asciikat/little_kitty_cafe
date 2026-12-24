@@ -42,14 +42,33 @@ window.Collection = (() => {
   add('room','gift','Surprise box',200,'Tap to see what pops out!');
   add('home','studio','Blossom loft',1000,'Move your bedroom to a loft with a blossom view.');
   add('home','castle','Cloud palace',2000,'Bring your own furniture to a castle in the clouds.');
+  const styles=[
+    ['derpy','Derpy',400,'Sunny egg','#ffe588','#f88e28','#ffa947'],
+    ['skater','Skater',600,'Mini skateboard','#b6f3a3','#218565','#75ce9d'],
+    ['surf','Surfer',800,'Sea star','#93eff3','#087cad','#4bc9df'],
+    ['emo','Emo',1000,'Bat heart','#ae9acb','#362642','#796294'],
+    ['rock','Rock',1250,'Lightning guitar','#ff9aab','#822041','#d64b6b'],
+    ['royal','Princess',1500,'Crystal wand','#ffcee9','#cc5095','#f796ca'],
+    ['spirit','Spirit Hunter',1800,'Spirit flame','#c4d6ff','#404679','#7986d9'],
+    ['teddy','Giant Plush',2400,'Honey bear','#edba86','#925135','#c58152']
+  ];
+  for(const [id,name,pts,gift] of styles){
+    const bonus='buddy'+id;
+    all.push({slot:'style',id,name:name+' Kitty',pts,bonus,permanent:true,
+      description:'Keep this style forever. Includes '+gift+' to wear or sell separately.'});
+    all.push({slot:'buddy',id:bonus,name:gift,pts:Math.floor(pts/10)*2,requires:id,
+      description:'A floating companion for any kitty. Tap again to put it away.'});
+  }
+  all.push({id:'japan',slot:'trip',name:'Japan holiday',pts:3200,permanent:true,
+    description:'A permanent return ticket. Visit Mount Fuji, watch the train and tap kitty for fireworks. Switch back home anytime.'});
   const lookup=new Map(all.map(l=>[l.id,l]));
-  const isClothes=l=>l.slot!=='room' && l.slot!=='home';
+  const isClothes=l=>!['room','home','style','buddy','trip'].includes(l.slot);
   const clothes=all.filter(isClothes);
   const byId=id=>lookup.get(id);
   const owned=(c,id)=>!!(c && c[id] && c[id].got);
   // The unrefunded half stays spent across sales and repeat purchases.
   const resale=l=>l.pts/2;
-  const spent=c=>all.reduce((sum,l)=>sum+(owned(c,l.id)?l.pts:0)+(c?.[l.id]?.used||0),0);
+  const spent=c=>all.reduce((sum,l)=>sum+(owned(c,l.id)?l.pts-(l.bonus?byId(l.bonus).pts:0):0)+(c?.[l.id]?.used||0),0);
   const conflicts=(a,b)=>a!==b && (
     (a.slot===b.slot && a.slot!=='room') ||
     (a.slot==='outfit' && ['top','bottom'].includes(b.slot)) ||
@@ -86,9 +105,10 @@ window.Collection = (() => {
     const l=byId(look);
     if(!l)return null;
     if(sell===true){
-      if(!old.got)return null;
+      if(!old.got||l.permanent)return null;
       return {...c,[look]:{got:0,on:0,m,used:(old.used||0)+l.pts-resale(l)}};
     }
+    if(l.requires&&!owned(c,l.requires))return null;
     if(!old.got && (!get || earned-spent(c)<l.pts))return null;
     const n=Math.max(0,Math.min(l.options?2:1,Math.round(+on||0)));
     const pos=l.slot==='room'&&Number.isFinite(x)&&Number.isFinite(y)?position(look,x,y):{};
@@ -102,7 +122,11 @@ window.Collection = (() => {
       }
     }
     next[look]={...old,...pos,got:old.got||m,on:n,m};
+    if(l.bonus&&!old.got){
+      // Bundle cost is split between the permanent style and its resale item.
+      return change(next,{look:l.bonus,get:1,on:1,t:m},earned);
+    }
     return next;
   }
-  return {all,byId,clothes,isClothes,resale,spent,wearing,change,owned,position};
+  return {styles,all,byId,clothes,isClothes,resale,spent,wearing,change,owned,position};
 })();

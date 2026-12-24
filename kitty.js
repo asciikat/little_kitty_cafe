@@ -28,6 +28,8 @@
   function palette(on) {
     if (on.loaf === 2) return {fur:'#f6c570', stripe:'#b5682d', shade:'#eb9b50'};
     if (on.silver) return {fur:'#dbd6dc', stripe:'#807988', shade:'#c9bfcd'};
+    const style=Collection.styles.find(([id])=>on[id]);
+    if(style){const [,,,,fur,stripe,shade]=style;return {fur,stripe,shade}}
     return {fur:'#f6cda9', stripe:'#be612e', shade:'#e6ab83'};
   }
 
@@ -86,7 +88,7 @@
     // During a game she concentrates before the star-eyed victory jump.
     // She watches Bubbles first, then imitates the fish's expression.
     const eyes=['fish','game','gift'].includes(action)
-      ? anim('watch',expression('idle'))+anim('react',expression(action)) : expression(action);
+      ? anim('watch',expression('idle'))+anim('react',expression(action)) : expression(on.derpy&&action==='idle'&&!on.eyes?'fish':action);
     const whiskers=on.headset?pair(p('M98 196Q66 198 39 216M105 205Q80 215 62 229','none',5.8)):pair(p('M90 166Q50 154 25 162M89 178Q52 173 23 188M93 188Q54 193 33 214','none',6.4));
     const smile=action==='fish'?dot(200,184,10,'#ff94a7',5,13)
       :action==='sip'?dot(200,173,6,'#ef7883',4)
@@ -98,7 +100,7 @@
     const base=p(head,fur)+(earsDown?'':ears)+markings
       +p('M63 145Q67 225 200 232Q333 225 337 145Q342 241 200 241Q58 241 63 145',shade)
       +p(muzzle,white)+p(head,'none',7.7);
-    return base + brows + blush + eyes + dot(200,158,6.6,ink,0,4.2) + smile
+    return base + Adventures.details(on) + brows + blush + eyes + dot(200,158,6.6,ink,0,4.2) + smile
       + (on.toast===2?toastFrame():'') + (on.bunny?bunny():'') + whiskers;
   }
   // Accessories sit in front of the face, except for the curls behind the ears.
@@ -351,7 +353,7 @@
       +(prop?'':hands)+neck+anim('head',head)+(prop?hands:'')
       +(action==='gift'?'':feet(pal));
     return svg('0 0 400 400',dot(199,371,151,'#62224026',0,19)
-      +anim(action,anim('body',kitten)+effects(action))+(on.penguin?penguin():''));
+      +anim(action,anim('body',kitten)+effects(action))+(on.penguin?penguin():'')+Adventures.companion(on));
   }
   window.KittyArt={cat,icon};
 })();
