@@ -7,7 +7,7 @@ Open `index.html` with its scripts, fonts, styles, icons and manifest in the sam
 - **First purchase** — Log 30 minutes of reading with the default settings and buy the 50-point kitty painting in Decorate. Those 50 paw points stay available for real rewards.
 - **Dress up** — Preview items, select Get it to buy, then tap to wear or remove. An iPad replaces a controller in the paws. A full dress replaces the top and skirt. Save up to three outfits with Save look and choose a slot. Find them again under Looks.
 - **Decorate** — New items appear in a default spot. Drag a decoration and select Place here. You can also select a piece and use the arrow keys. Under My things, choose Move to select a covered item, Reset to put it back in its original place or Put away to store it. The bed is fixed and the blanket fits over it.
-- **Kitty Café** — Browse clothes, toys and furniture. My things shows owned items. Open Second Hand Paw Shop or the Sell tab to sell an owned item for half its price in kitty points. The free starter room stays available. Buying back costs full price. Houses offers a blossom loft and a cloud palace. Switching between these bedroom themes keeps the furnishings and their positions.
+- **Kitty Café** — Browse clothes, toys and furniture. My things shows owned items. Open Second Hand Paw Shop or the Sell tab to sell an owned item for 75% of its price in kitty points. The free starter room stays available. Buying back costs full price. Houses offers a blossom loft and a cloud palace. Switching between these bedroom themes keeps the furnishings and their positions.
 - **Playtime** — Tap the kitten, bed, gift, fish or other interactive items. The play menu also shows which toys unlock more reactions. Switch to the garden to visit the café, or tap the moon to see the bedroom at night.
 - **Progress** — Approved activities give kitty points equal to their full XP, even beyond the weekly cap. Manual bonuses and deductions count too. Previous kitty purchases carry over. A change to an activity record can affect how many points are available.
 
@@ -61,7 +61,7 @@ kitty jar and bar, the treats and what she did, plus:
   ride, shows on your phone as "Not counted yet" until you tap **Count it** in History.
 - **Aim for this** on any treat picks the prize she's saving for (you can still star one too).
 - **A note for you**: a sticker and a short note you write in Settings → Her own view.
-- **Upgrades** for her kitty, which she gets and puts on by herself. The Sell tab offers half the price back in kitty points.
+- **Upgrades** for her kitty, which she gets and puts on by herself. The Sell tab offers 75% of the price back in kitty points.
 - **My wish list**, where she adds things she'd love with a picture and why.
 
 No sign-in: the link's long random key is what lets her in, so only share it with her. **Turn off
@@ -92,10 +92,16 @@ On the local site, tap **Edit quests** beside Daily Kitty Quests in the grown-up
 
 ## Kitty upgrades & travel
 
-Select Kitty upgrades & travel below the bedroom or inside Café shop. Preview a style and buy it once. Select it again to switch back to the tabby. Styles leave the wardrobe, saved outfits and house intact. Each style includes a floating collectible. Mix them in Collectibles, sell them for half their individual value, or buy them back there. Styles and tickets stay unlocked.
+Select Kitty upgrades & travel below the bedroom or inside Café shop. Preview a style and buy it once. Select it again to switch back to the tabby. Styles leave the wardrobe, saved outfits and house intact. Each style includes a floating collectible. Mix them in Collectibles, sell them at the usual resale rate, or buy them back there. Styles and tickets stay unlocked.
 
 Travel opens the Japan postcard. A single 3,200 kitty point ticket covers unlimited visits. Tap the cat for fireworks, switch day and night, and use Home to return to the bedroom. The eight styles and Japan together cost 12,950 kitty points. No paw points are spent.
 
 ## Kitty Passport
 
 Open Kitty Passport below the bedroom. Existing Japan tickets receive a dated stamp automatically. While in Japan, switch day or night, tap kitty for fireworks and choose Dance under Playtime. Finish all three in any order to unlock a permanent Sakura charm in Kitty upgrades & travel → Collectibles. The passport offers free return trips after the first ticket.
+
+## Savings and surprise offers
+
+Choose a target in the Kitty Savings Jar. This tracks the existing kitty balance without reserving points. The purchase screen shows how much would remain after buying something else. Buying the goal clears it.
+
+The Paw Shop returns 75% of the item price. About one in five items gets a gold star and a 120% offer on its first sale. The item and original purchase day determine the offer so checking again, changing outfits and refreshing never reroll it. Repurchased items always get the regular rate. Earlier sales keep their original payouts. Undo cancels a transaction in full.

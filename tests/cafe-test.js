@@ -48,14 +48,15 @@ await get(P,'loaf');await wear(P,'loaf',2);await wear(P,'toast',2);
 check('two full changes: the newest stays full, the other is its add-on',await on(P)==='loaf1,toast2',await on(P));
 await wear(P,'loaf',2);check('tapping the other full one swaps them',await on(P)==='loaf2,toast1',await on(P));
 await P.click('[data-mode=sell]');
+const offer=Number((await P.innerText('[data-sell=toast] .tagline')).split('+')[1]);
 await P.click('[data-sell=toast]');
 check('sale requires confirmation before giving the points back',/ 0 /.test(await kp(P))&&
-  await P.textContent('#msgBtns button:nth-child(2)')==='Sell for 100');
+  await P.textContent('#msgBtns button:nth-child(2)')==='Sell for '+offer);
 await P.click('#msgBtns button:nth-child(2)');await W(60);
 await P.click('[data-mode=closet]');
-check('selling gives half back',/ 100 kitty points/.test(await kp(P))&&await on(P)==='loaf2',`${await kp(P)} ${await on(P)}`);
+check('selling gives the quoted amount',(offer===150||offer===240)&&(await kp(P)).includes(offer+' kitty points')&&await on(P)==='loaf2',`${await kp(P)} ${await on(P)}`);
 await P.keyboard.press('Escape');check('Escape closes it',!(await P.isVisible('#upOv')));
-await P.reload();await W(200);await up(P);check('still there after a reload',/ 100 kitty points/.test(await kp(P))&&await on(P)==='loaf2');
+await P.reload();await W(200);await up(P);check('still there after a reload',(offer===150||offer===240)&&(await kp(P)).includes(offer+' kitty points')&&await on(P)==='loaf2');
 await shut(P);
 await P.click('#openParent');await P.click('#resetAll');await P.click('#msgBtns button:nth-child(2)');await P.click('#closeParent');await up(P);
 check('Start over clears the looks too',/ 0 kitty points/.test(await kp(P))&&!(await P.$('#ups [data-wear]')),await kp(P));

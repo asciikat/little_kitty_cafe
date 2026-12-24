@@ -68,8 +68,18 @@ window.Collection = (() => {
   const clothes=all.filter(isClothes);
   const byId=id=>lookup.get(id);
   const owned=(c,id)=>!!(c && c[id] && c[id].got);
-  // The unrefunded half stays spent across sales and repeat purchases.
-  const resale=l=>l.pts/2;
+  // Stable surprise for about one in five first-time items. No re-roll on refresh or Undo.
+  function resale(l,c){
+    const record=c?.[l.id];
+    if(l.permanent)return 0;
+    if(record?.got && record.used==null){
+      let seed=Math.floor(record.got/86400000);
+      for(const ch of l.id)seed=Math.imul(seed^ch.charCodeAt(0),16777619);
+      seed=Math.imul(seed^(seed>>>16),0x45d9f3b);
+      if(((seed^(seed>>>16))>>>0)%5===0)return l.pts*120/100;
+    }
+    return l.pts*75/100;
+  }
   const spent=c=>all.reduce((sum,l)=>sum+(owned(c,l.id)?l.pts-(l.bonus?byId(l.bonus).pts:0):0)+(c?.[l.id]?.used||0),0);
   const conflicts=(a,b)=>a!==b && (
     (a.slot===b.slot && a.slot!=='room') ||
@@ -93,9 +103,14 @@ window.Collection = (() => {
     return {x:clamp(x,p.w/2,1080-p.w/2),y:clamp(y,floor?Math.max(382,p.h):p.h,wall?372:500)};
   }
   // Filter out unknown items, invalid adjustments and any attempt to save purchases as a preset.
-  function change(c,{look,on,get,t,x,y,outfit,sell},earned) {
+  function change(c,{look,on,get,t,x,y,outfit,sell,target},earned) {
     const old=c?.[look]||{};
     const m=Math.max(Math.min(Date.now(),+t||Date.now()),(old.m||0)+1);
+    if(look==='savings'){
+      const item=byId(target);
+      if(target!==''&&(!item||item.souvenir||owned(c,target)||(item.requires&&!owned(c,item.requires))))return null;
+      return {...c,savings:{target,m}};
+    }
     if(typeof look==='string' && /^preset[123]$/.test(look)) {
       const items={};
       for(const l of clothes) {
@@ -116,7 +131,7 @@ window.Collection = (() => {
     if(!l)return null;
     if(sell===true){
       if(!old.got||l.permanent)return null;
-      return {...c,[look]:{got:0,on:0,m,used:(old.used||0)+l.pts-resale(l)}};
+      return {...c,[look]:{got:0,on:0,m,used:(old.used||0)+l.pts-resale(l,c)}};
     }
     if(l.requires&&!owned(c,l.requires))return null;
     if(!old.got && (!get || earned-spent(c)<l.pts))return null;
@@ -132,6 +147,7 @@ window.Collection = (() => {
       }
     }
     next[look]={...old,...pos,got:old.got||m,on:n,m};
+    if(!old.got&&c?.savings?.target===look)next.savings={target:'',m};
     if(l.bonus&&!old.got){
       // Bundle cost is split between the permanent style and its resale item.
       return change(next,{look:l.bonus,get:1,on:1,t:m},earned);

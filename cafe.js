@@ -26,9 +26,9 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
   try{night=localStorage.getItem('lkc.night')==='true'}catch{}
   const worldCss=({x,y,w,h,z})=>`left:${(x-w/2)/10.8}%;top:${(y-h)/5}%;width:${w/10.8}%;height:${h/5}%;z-index:${z}`;
   const verbs={bed:'Nap',fish:'Make faces',gift:'Open present',desk:'Play a game',lamp:'Change lighting',plush:'Dance',pillow:'Nap',lights:'Change lighting',blanket:'Nap'};
-  function world(c,editor) {
+  function world(c,editor,previewTrip=mode==='advanced') {
     const w=wearing(c),outside=!editor && garden;
-    const holiday=w.japan&&(!editor||mode==='advanced');
+    const holiday=w.japan&&(!editor||previewTrip);
     const scene=holiday?Adventures.japan(night,!!action):outside?GardenArt('park'):RoomArt.background(night,w.castle?'castle':w.studio?'studio':'');
     const active=editor?'':action;
     let result=`<div class="backdrop">${scene}</div>`;
@@ -185,9 +185,12 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
     const extra=have&&l.options?`<button class="alt" data-wear="${id}" data-on="2" aria-pressed="${on===2}">${l.options[1]}</button>`:'';
     const rearrange=on&&l.slot==='room'&&filter==='owned'&&id!=='blanket'?
       `<button class="alt" data-position="${id}">Move</button>`:'';
-    if(mode==='sell')return `<div class="tile" data-look="${id}">
+    if(mode==='sell'){
+      const offer=Collection.resale(l,c),special=offer>l.pts;
+      return `<div class="tile ${special?'starOffer':''}" data-look="${id}">
       <button class="item" data-sell="${id}"><i class="sample">${productIcon(l)}</i>
-      <span class="itemName">${l.name}</span><span class="tagline">Sell · +${money(Collection.resale(l))} ${icon('bow')}</span></button></div>`;
+      <span class="itemName">${l.name}</span><span class="tagline">Sell · +${money(offer)}</span>${special?'<small>⭐ Special offer</small>':''}</button></div>`;
+    }
     return `<div class="tile ${advancedItem(l)?'special':''} ${on?'selected':''} ${!have&&left<l.pts?'costly':''}" data-look="${id}">
       <button class="item" ${attrs}>${card}${info}</button>${extra}${rearrange}</div>`;
   }
@@ -215,11 +218,11 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
     if(closet||sell){
       mirror.innerHTML=`<div class="backdrop">${GardenArt('closet')}</div><div class="platform"></div><div id="stage">${KittyArt.cat(w,'')}</div>`;
     }else if(!drag)mirror.innerHTML=world(c,true);
-    if(sell)mirror.insertAdjacentHTML('beforeend','<div class="awning"></div><div class="counter">🐾 Half back in kitty points 🐾</div>');
+    if(sell)mirror.insertAdjacentHTML('beforeend','<div class="awning"></div><div class="counter">🐾 75% back · ⭐ 120% 🐾</div>');
     const buttons=$('editActions');
     if(advanced)buttons.innerHTML='<span>'+ (filter==='trip'?'Japan · Mount Fuji & the cherry blossoms':w.japan?'Japan · Tap your kitty for fireworks!':'Keep your clothes. Each style comes with a collectible.')+'</span>';
     else if(shop)buttons.innerHTML='<button id="upgradeLink" data-mode="advanced">✨ Kitty upgrades &amp; travel</button>';
-    else if(sell)buttons.innerHTML='<span>Tap an item to see the offer before you sell.</span>';
+    else if(sell)buttons.innerHTML='<span>Starred items are worth extra on their first sale!</span>';
     else if(closet){
       const empty=!clothes.some(l=>w[l.id]);
       buttons.innerHTML=`<button id="clearLook" ${empty?'disabled':''}>Take all off</button><button id="saveLook" ${empty?'disabled':''}>Save look</button>`;
@@ -230,6 +233,7 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
     $('filters').innerHTML=filters.map(([id,label])=>filterButton(id,label,filter)).join('');
     let list=all.filter(l=>advanced?(!l.souvenir||owned(c,l.id))&&l.slot===(filter==='all'?'style':filter)&&(!l.requires||owned(c,l.requires)):sell?!l.permanent&&owned(c,l.id):advancedItem(l)?false:closet?isClothes(l):shop?l.slot!=='home':l.slot===mode);
     if(shop)list=[...list.filter(l=>l.slot==='room'),...list.filter(isClothes)];
+    if(sell)list.sort((a,b)=>Number(Collection.resale(b,c)>b.pts)-Number(Collection.resale(a,c)>a.pts));
     if(filter==='wear')list=list.filter(l=>isClothes(l)&&l.slot!=='hand');
     if(filter==='hold')list=list.filter(l=>l.slot==='hand');
     if(filter==='home')list=list.filter(l=>l.slot==='home');
@@ -250,7 +254,31 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
       filter==='owned'?'Tap a checked item to take it off. It stays in My things.':
       (kid?'Every point you earn':'Every point she earns')+' is also a kitty point. Paw points stay safe for prizes.';
   }
+  const goalFor=c=>owned(c,c.savings?.target)?null:byId(c.savings?.target);
+  function renderSavings({c,left,off}){
+    $('kittySavings').hidden=!!off;
+    if(off)return;
+    const goal=goalFor(c),select=$('kittyGoal');
+    const available=all.filter(l=>!owned(c,l.id)&&!l.souvenir&&(!l.requires||owned(c,l.requires))).sort((a,b)=>a.pts-b.pts);
+    select.replaceChildren(new Option(goal?'Stop saving':'Pick something to save for…',''),
+      ...available.map(l=>new Option(l.name+' · '+money(l.pts),l.id)));
+    select.value=goal?.id||'';
+    $('kittyMeter').hidden=$('kittyView').hidden=!goal;
+    $('kittyHint').textContent=goal?
+      money(left)+' / '+money(goal.pts)+' kitty points · '+(left>=goal.pts?'Ready to buy!':money(goal.pts-left)+' to go'):
+      'Track a goal with your kitty points. You can still spend them.';
+    if(goal){$('kittyMeter').max=goal.pts;$('kittyMeter').value=Math.max(0,left)}
+  }
+  $('kittyGoal').onchange=async e=>{
+    const target=e.target.value;
+    if(!await apply([{look:'savings',target}]))renderSavings(read());
+  };
+  $('kittyView').onclick=()=>{
+    const goal=goalFor(read().c);
+    if(goal)ask(goal);
+  };
   function render(){
+    renderSavings(read());
     const state=read();
     for(const id of ['cafeKp','upKp']){
       $(id).innerHTML=icon('bow')+' '+money(state.left)+' kitty point'+(state.left===1?'':'s');
@@ -285,15 +313,18 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
       if(now.left<l.pts||owned(now.c,l.id))return;
       move=null;
       if(await apply([{look:l.id,on:1,get:1}])){
-        if(l.slot==='trip'){$('upOv').querySelector('[data-close]').click();react('happy')}
+        if(l.slot==='trip'){if($('upOv').classList.contains('on'))$('upOv').querySelector('[data-close]').click();react('happy');$('scene').scrollIntoView({block:'center'})}
         celebrate();toast(l.name+' added to My things!');
       }
     }}]:[{t:'Keep looking',hot:1}];
     const preview=Collection.change(c,{look:l.id,on:1,get:1},Infinity);
-    dialog('',l.name+' · '+price,l.description+' '+cost,choices);
+    const goal=goalFor(c);
+    const reminder=can&&goal&&goal.id!==l.id?
+      ` You’re saving for ${goal.name}. You’ll have ${money(left-l.pts)} kitty points left after this.`:'';
+    dialog('',l.name+' · '+price,l.description+' '+cost+reminder,choices);
     $('msgIc').innerHTML=isClothes(l)||l.slot==='style'||l.slot==='buddy'?
       `<div class="tryPet">${KittyArt.cat(wearing(preview),'')}</div>`:
-      `<div class="world tryRoom">${world(preview,false).replace('id="kit"','')}</div>`;
+      `<div class="world tryRoom">${world(preview,true,l.slot==='trip').replace('id="kit"','')}</div>`;
     $('msgIc').querySelectorAll('button').forEach(b=>b.tabIndex=-1);
   }
   function outfitChanges(c,o){
@@ -319,8 +350,10 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
     if(sell){
       const l=byId(sell);
       if(!l||!owned(c,sell))return;
-      const offer=money(Collection.resale(l));
-      dialog('🐾','Sell '+l.name+'?',`You’ll get ${offer} kitty points back. This removes the item from My things. Buying it again costs ${money(l.pts)} kitty points.`,
+      const value=Collection.resale(l,c),offer=money(value),extra=value>l.pts;
+      const difference=money(Math.abs(value-l.pts));
+      dialog(extra?'⭐':'🐾','Sell '+l.name+'?',
+        `${l.requires?'This collectible is worth':'You paid'} ${money(l.pts)} kitty points. The Paw Shop offers ${offer}. That’s ${difference} ${extra?'more':'less'}! ${extra?'This special offer works once. ':''}Buying it back costs ${money(l.pts)}.`,
         [{t:'Keep it'},{t:'Sell for '+offer,hot:1,fn:async()=>{
           if(await apply([{look:sell,sell:true}]))toast('Sold! +'+offer+' kitty points');
         }}]);
