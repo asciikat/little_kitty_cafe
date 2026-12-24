@@ -75,3 +75,9 @@ becomes a reward), **Seen ♡**, or ✕ to remove. She sees each wish's status.
 The home artwork lives in room.js and garden.js. The tabby and reactions use kitty.js and kitty.css. The item catalogue, placement constraints and purchases are in collection.js. The room editor and shop are in cafe.js and cafe.css. The activity tracker and family sync remain in index.html.
 
 For checks, run each tests/*-test.js with Node and Playwright Chromium. The suites use local test data and a simulated Firebase service. Keep the adult page on a trusted device. A child link grants access to that view without a password.
+
+## Kids mode on a shared device
+
+On the local version, select **Kids mode** below the bedroom and set a separate 4–8 digit parent PIN. Keep it safe. Select **Grown-ups** to unlock, then **Kids mode** or reload to lock again. This protects the normal controls on this browser. It does not secure the device against someone editing browser storage. Clearing site data removes the PIN and local progress.
+
+Kids can spend kitty points and decorate. Paw points, goals, payouts and activity logs are read-only. **My ideas** saves notes for Kitty Café upgrades or gifts on this browser. A parent can mark either as seen and turn a gift into a reward. The optional Firebase child links have separate permissions and do not use this PIN.

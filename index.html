@@ -207,6 +207,19 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 </style>
 <link rel="stylesheet" href="kitty.css">
 <link rel="stylesheet" href="cafe.css">
+<style>
+#modeBar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:14px auto;padding:0 12px}
+#modeBar button{font-size:15px;padding:9px 14px}
+#modeBar a{color:var(--ink);font-weight:800}
+#pinForm,#wishForm{grid-template-columns:minmax(0,1fr)}
+#pinForm{display:grid;gap:14px}
+#pinForm input,#wishForm select,#wishForm textarea{width:100%;font:inherit;color:var(--ink);border:2px solid var(--ink);background:white;border-radius:12px;padding:10px;font-size:16px}
+#pinForm input{text-align:center;letter-spacing:.4em}
+#pinError{color:#a01051}
+.wish{overflow-wrap:anywhere}
+.wish .why{white-space:pre-wrap}
+#wishBand{scroll-margin-top:85px}
+</style>
 </head>
 <body>
 <header class="mast">
@@ -239,6 +252,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 </section>
 <main>
 <section class="band"><div class="wrap">
+  <div id="modeBar" hidden><button id="modeSwitch" class="ghost">🔒 Kids mode</button><a href="#wishBand" id="ideaLink">💌 My ideas</a></div>
   <div class="do">
     <p class="ko" id="kidHello" style="margin:0 0 14px;font-weight:800;font-size:19px"></p>
     <div class="notec ko" id="noteCard" hidden><span class="stk" id="noteStk"></span><div><b>A note for you<span class="newtag" id="noteNew" hidden>New!</span></b><p id="noteTxt"></p><small id="noteWhen"></small></div></div>
@@ -270,7 +284,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 <div class="blocks" aria-hidden="true"></div><section class="band shop" id="shopBand"><div class="wrap">
   <h2>Paw point rewards</h2>
   <p class="muted po" style="margin:6px 0 0">Tap Give it to spend paw points on a treat. The star picks the prize the kitty bar fills toward.</p>
-  <p class="muted ko" style="margin:6px 0 0">Save your paw points for these treats. Tap Aim for this to pick your prize. When you have enough, ask a grown-up!</p>
+  <p class="muted ko" style="margin:6px 0 0">Your paw points stay safe when you shop at Kitty Café. When you have enough, ask a grown-up!</p>
   <p class="drophint po">Drop the picture on a treat to change its picture, or anywhere else here to make a new treat.</p>
   <div class="grid" id="shop"></div>
 </div></section>
@@ -279,11 +293,12 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
   <h2 id="wishT">Wish list</h2>
   <p class="muted" id="wishSub" style="margin:6px 0 0"></p>
   <form id="wishForm" class="ko" autocomplete="off">
+    <label>What kind of idea?<select id="wishKind"><option value="cafe">🐱 Kitty Café upgrade</option><option value="gift">🎁 Gift idea</option></select></label>
     <span style="font-weight:800;font-size:15px">Pick a picture</span>
     <div class="icons" id="wIcons"></div>
-    <label>What would you love?<input id="wName" maxlength="40" placeholder="A bunny plushie" required></label>
-    <label>Why do you love it? (you can skip this)<input id="wWhy" maxlength="80" placeholder="It is so soft and has a bow"></label>
-    <button class="hot" id="wGo" type="submit">Add to my wish list</button>
+    <label>What would you love?<input id="wName" maxlength="40" placeholder="A goldfish that blows bubbles" required></label>
+    <label>My note (optional)<textarea id="wWhy" rows="3" maxlength="240" placeholder="I want my kitty to tap the bowl and make the fish dance!"></textarea></label>
+    <button class="hot" id="wGo" type="submit">Save my idea</button>
   </form>
   <div class="grid" id="wishes"></div>
 </div></section>
@@ -294,6 +309,15 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 </div></section>
 </main>
 
+<div class="ov" id="pinOv" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+<form class="box" id="pinForm" autocomplete="off">
+  <h2 id="pinTitle">Set a parent PIN</h2>
+  <span id="pinHelp">Choose 4–8 digits. Keep this PIN safe. Kids mode stays on when you reopen this browser.</span>
+  <label>Parent PIN<input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="new-password" required></label>
+  <label id="repeatPin">Confirm PIN<input id="pinAgain" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label>
+  <span id="pinError" role="alert"></span>
+  <div class="row"><button type="button" class="ghost" data-close>Cancel</button><button id="pinGo" class="hot">Start Kids mode</button></div>
+</form></div>
 <!-- log dialog -->
 <div class="ov" id="logOv" role="dialog" aria-modal="true" aria-labelledby="logName"><div class="box">
   <div class="big" id="logIc"></div>
@@ -554,7 +578,15 @@ function bigLog(d,all){const rate=Math.max(1,+d.rate||100);
     if(all||(now&&now===full?false:now&&now===full*BIG?true:e.t<=(d.bigAt||0))){e.pts*=BIG;if(e.xp!=null)e.xp*=BIG}
     e.big=true;e.m=(e.m||e.t)+1}}
 let db=null,docRef=null,remoteReady=false;
-const KID=(new URLSearchParams(location.search).get('kid')||'').replace(/[^A-Za-z0-9]/g,'');
+const localMode=!window.LKC_FIREBASE, lockKey=KEY+'.parentLock', passKey=lockKey+'.once';
+let lock=null, unlocked=false;
+if(localMode)try{
+  lock=JSON.parse(localStorage.getItem(lockKey));
+  unlocked=!!lock && sessionStorage.getItem(passKey)===lock.salt;
+  sessionStorage.removeItem(passKey);
+}catch{}
+const localKid=!!lock&&!unlocked;
+const KID=localMode?(localKid?'local':''):(new URLSearchParams(location.search).get('kid')||'').replace(/[^A-Za-z0-9]/g,'');
 if(KID)document.body.classList.add('kid');
 const K={key:'',unsub:null,wishes:[],last:'',t:0,icon:'🧸',v:null,nStk:'🌟',busy:false,noteNew:0};
 const F={cfg:window.LKC_FIREBASE,auth:null,user:null,ref:null,unsub:null,ready:false,t:0,members:[],cafe:null,state:'off'};
@@ -641,6 +673,8 @@ function mergeLooks(a,b){
 let saveT;
 function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Browser storage is full. Save a backup in Settings.')}}
 function save(cfg){
+  if(localKid)return;
+  if(unlocked && JSON.parse(localStorage.getItem(lockKey))?.stamp!==lock.stamp){location.reload();return}
   S.updated=Date.now();if(cfg)S.cfgAt=Date.now();
   for(const e of S.log)e.big=true;
   S.log=shrink(S.log);
@@ -701,12 +735,23 @@ function herCloset(v,earned){return(Array.isArray(v.claims)?v.claims:[]).filter(
 function cafeNow(){const v=KID?K.v:null;if(KID&&!(v&&v.closet))return{c:{},left:0,off:true}; // a summary from before upgrades
   const earned=KID?(v.kp||0)+kidEst(v).xp:kpEarned(),c=KID?herCloset(v,earned):S.closet||{};return{c,left:earned-kpSpent(c)}}
 // All kitty purchases go through the same accounting on both pages.
+function saveKidField(field,value){
+  // Keep parent balances, log and settings out of child updates.
+  if(field!=='closet'&&field!=='ideas')throw Error('Parent access required');
+  const next={...S,[field]:value,updated:Date.now()};
+  try{localStorage.setItem(KEY,JSON.stringify(next))}
+  catch{toast('No room to save. Ask a grown-up for help.');return false}
+  S=next;
+  render();
+  return true;
+}
 async function applyChanges(changes){
   if(!changes.length)return true;
-  if(KID)return kidLook(changes);
+  if(KID&&!localKid)return kidLook(changes);
   let c=S.closet||{};
   for(const item of changes)c=dress(c,{...item,t:Date.now()},kpEarned())||c;
   if(c===S.closet)return false;
+  if(localKid)return saveKidField('closet',c);
   S.closet=c;save();return true;
 }
 function giveBack(id){
@@ -737,6 +782,7 @@ function line(e,controls){
   return `<li><span class="ic">${esc(e.icon)}</span><span class="what"><b>${esc(e.type==='cash'?'Paw points redeemed':e.name==='$10 Roblox card'?'Roblox card':e.name)}</b><small>${esc(desc)} · ${ago(e.t)}</small></span>${pill}<span class="pts ${plus?'plus':'minus'}">${plus?gain(e):'−'+num(Math.abs(e.pts))}</span>${controls||''}</li>`;
 }
 function render(){
+  if(localKid)return renderKid({...kidSummary(),selfCap:0,wishes:S.ideas||[]});
   const name=S.kid.trim();
   $('title').textContent=name?name+"'s Little Kitty Cafe":'Little Kitty Cafe';
   document.title=name?name+"'s Little Kitty Cafe":'Little Kitty Cafe';
@@ -888,6 +934,7 @@ $('logGo').onclick=()=>{
 let cash=1;
 const showCash=()=>{$('cAmt').textContent='$'+cash;$('cPrev').textContent=`costs ${num(cash*Math.max(1,S.rate))} points`};
 $('shop').addEventListener('click',e=>{
+  if(localKid)return;
   const am=e.target.closest('[data-aim]');if(am){if(KID)kidPick(am.dataset.aim);return}
   if(e.target.closest('[data-newrw]')){openNewRw('','');return}
   const g=e.target.closest('[data-goal]');
@@ -914,7 +961,7 @@ $('hist').addEventListener('click',e=>{
 });
 
 // ---------- parent ----------
-$('openParent').onclick=()=>{renderParent(true);$('parent').classList.add('on');$('closeParent').focus()};
+$('openParent').onclick=()=>{if(KID)return;renderParent(true);$('parent').classList.add('on');$('closeParent').focus()};
 function closeParent(){$('parent').classList.remove('on');render()}
 $('closeParent').onclick=closeParent;
 function renderParent(full){
@@ -1089,7 +1136,7 @@ function tick(){
 }
 
 // ---------- online storage (claude artifact db), when available ----------
-if(!KID)render();
+// Initial render follows the wish list setup.
 // ---------- family sharing (Firebase), on the GitHub Pages copy ----------
 // One document per cafe in cafes/{id}: {members:[emails], state, updatedAt, by}.
 // Two phones can change it at once: history entries are merged by id, deletions travel
@@ -1319,27 +1366,39 @@ $('kidCopy').onclick=async()=>{try{await navigator.clipboard.writeText(kidLink()
 $('kidOff').onclick=()=>message('🔒','Turn off her link?','Her page and wish list stop working. You can make a new link any time.',[{t:'Keep it',hot:1},{t:'Turn it off',fn:async()=>{
   try{await kdb().doc(S.kidKey).delete()}catch(e){}S.kidKey='';save(1);kidWatch();renderKidBox();toast('Her link is off')}}]);
 async function kvEdit(key,fn){await firebase.firestore().runTransaction(async t=>{const ref=kdb().doc(key);const s=await t.get(ref);if(!s.exists)throw{code:'gone'};t.update(ref,fn(s.data()))})}
-const wishEdit=(key,fn)=>kvEdit(key,d=>({wishes:fn(d.wishes||[])}));
+async function wishEdit(key,fn){
+  if(!localMode)return kvEdit(key,d=>({wishes:fn(d.wishes||[])}));
+  const ideas=fn(S.ideas||[]);
+  if(localKid){
+    if(!saveKidField('ideas',ideas))throw Error('Storage full');
+    return;
+  }
+  S.ideas=ideas;
+  save();
+}
 function renderWishes(list){
-  const kid=!!KID,w=(list||(kid?K.wishes:K.wishes))||[];
-  const show=kid?!!K.key:!!(F.ready&&S.kidKey);
+  if(localMode)K.wishes=S.ideas||[];
+  const kid=!!KID,w=list||K.wishes||[];
+  $('ideaLink').textContent=kid?'💌 My ideas':'💌 Ideas ('+w.length+')';
+  const show=localMode?true:kid?!!K.key:!!(F.ready&&S.kidKey);
   $('wishBand').hidden=!show;if(!show)return;
   const name=(kid?K.name:S.kid.trim())||'';
-  $('wishT').textContent=kid?'My wish list':(name?`${name}'s wish list`:'Her wish list');
-  $('wishSub').textContent=kid?'Add things you would love. Your grown-ups will see them.':(w.length?'Things she would love. Put one in the shop with a price, or mark it seen.':'Nothing yet. When she adds a wish on her page it shows up here.');
+  $('wishT').textContent=localMode?(kid?'My ideas & wishes':'Ideas & wishes'):kid?'My wish list':(name?`${name}'s wish list`:'Her wish list');
+  $('wishSub').textContent=localMode?(kid?'Dream up a new kitty upgrade or a gift. Your ideas are free and saved in this browser.':'Read her notes here. Mark ideas as seen or add a gift to paw point rewards. Only this browser has the list.'):kid?'Add things you would love. Your grown-ups will see them.':(w.length?'Things she would love. Put one in the shop with a price, or mark it seen.':'Nothing yet. When she adds a wish on her page it shows up here.');
   $('wishes').innerHTML=w.slice().sort((a,b)=>b.t-a.t).map(x=>{
-    const st=x.status==='shop'?`In the shop for ${num(((KID?K.v&&K.v.rewards:S.rewards)||[]).find(r=>r.id==='w'+x.id)?.cost??x.cost)} paw points!`:ST[x.status]||ST.new;
+    const st=x.status==='shop'?`In the shop for ${num(((KID?K.v&&K.v.rewards:S.rewards)||[]).find(r=>r.id==='w'+x.id)?.cost??x.cost)} paw points!`:localMode&&x.status==='new'?'Saved 💌':ST[x.status]||ST.new;
     const btns=kid?(x.status==='shop'?'':`<button class="ghost" data-wrm="${esc(x.id)}">Take it off</button>`)
-      :`${x.status!=='shop'?`<button data-wshop="${esc(x.id)}">Put in shop</button>`:''}${x.status==='new'?`<button class="ghost" data-wseen="${esc(x.id)}">Seen ♡</button>`:''}<button class="ghost" data-wrm="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">✕</button>`;
-    return `<div class="rw wish"><span class="ic">${esc(x.icon)}</span><h3>${esc(x.name)}</h3>${x.why?`<span class="why">${esc(x.why)}</span>`:''}<span class="st">${esc(st)}</span><span class="need">${ago(x.t)}</span>${btns?`<div class="row">${btns}</div>`:''}</div>`}).join('')||(kid?'<div class="empty">Your wish list is empty. Add something you love!</div>':'');
+      :`${x.kind!=='cafe'&&x.status!=='shop'?`<button data-wshop="${esc(x.id)}">Put in shop</button>`:''}${x.status==='new'?`<button class="ghost" data-wseen="${esc(x.id)}">Seen ♡</button>`:''}<button class="ghost" data-wrm="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">✕</button>`;
+    return `<div class="rw wish"><small>${x.kind==='cafe'?'KITTY CAFÉ':'GIFT IDEA'}</small><span class="ic">${esc(x.icon)}</span><h3>${esc(x.name)}</h3>${x.why?`<span class="why">${esc(x.why)}</span>`:''}<span class="st">${esc(st)}</span><span class="need">${ago(x.t)}</span>${btns?`<div class="row">${btns}</div>`:''}</div>`}).join('')||(kid?'<div class="empty">Your wish list is empty. Add something you love!</div>':'');
 }
 let wsCur=null;
 $('wishes').addEventListener('click',e=>{
-  const key=KID||S.kidKey;if(!key)return;
+  const key=localMode?'local':KID||S.kidKey;if(!key)return;
   const rm=e.target.closest('[data-wrm]'),sn=e.target.closest('[data-wseen]'),sh=e.target.closest('[data-wshop]');
   if(rm){const id=rm.dataset.wrm;wishEdit(key,l=>l.filter(x=>x.id!==id)).then(()=>toast(KID?'Taken off your list':'Removed from her list')).catch(()=>toast("Couldn't change it"))}
+  if(KID)return;
   if(sn){const id=sn.dataset.wseen;wishEdit(key,l=>l.map(x=>x.id===id?{...x,status:'seen'}:x)).catch(()=>toast("Couldn't change it"))}
-  if(sh){wsCur=K.wishes.find(x=>x.id===sh.dataset.wshop);if(!wsCur)return;$('wsIc').textContent=wsCur.icon;$('wsT').textContent=`Put ${wsCur.name} in the shop`;$('wsCost').value=1000;wsPrev();open('wsOv')}
+  if(sh){wsCur=K.wishes.find(x=>x.id===sh.dataset.wshop);if(!wsCur||wsCur.kind==='cafe')return;$('wsIc').textContent=wsCur.icon;$('wsT').textContent=`Put ${wsCur.name} in the shop`;$('wsCost').value=1000;wsPrev();open('wsOv')}
 });
 const wsPrev=()=>{const c=Math.round(+$('wsCost').value)||0;$('wsPrev').textContent=c>0?`${num(c)} paw points`:''};
 $('wsCost').oninput=wsPrev;
@@ -1354,9 +1413,9 @@ $('wIcons').innerHTML=WICONS.map(i=>`<button type="button" data-wi="${i}" aria-p
 $('wIcons').addEventListener('click',e=>{const b=e.target.closest('[data-wi]');if(!b)return;K.icon=b.dataset.wi;$('wIcons').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
 $('wishForm').addEventListener('submit',async e=>{
   e.preventDefault();const name=$('wName').value.trim();if(!name||!KID)return;
-  const w={id:uid(),t:Date.now(),icon:K.icon,name,why:$('wWhy').value.trim(),status:'new'};
+  const w={id:uid(),t:Date.now(),kind:$('wishKind').value,icon:K.icon,name,why:$('wWhy').value.trim(),status:'new'};
   $('wGo').disabled=true;
-  try{await wishEdit(KID,l=>{if(l.length>=40)throw{code:'full'};return [...l,w]});$('wName').value='';$('wWhy').value='';boom();message(w.icon,'Wish sent!','Your grown-ups will see it on their phone.',[{t:'Yay! Nya~',hot:1}])}
+  try{await wishEdit(KID,l=>{if(l.length>=40)throw{code:'full'};return [...l,w]});$('wName').value='';$('wWhy').value='';boom();if(localMode)message(w.icon,'Idea saved!','Show your grown-ups your list on this device.');else message(w.icon,'Wish sent!','Your grown-ups will see it on their phone.',[{t:'Yay! Nya~',hot:1}])}
   catch(x){toast(x&&x.code==='full'?'Your list is full. Take something off first.':"Couldn't send it. Try again.")}
   $('wGo').disabled=false;
 });
@@ -1390,10 +1449,14 @@ function renderKid(v){
   $('kidHello').textContent=`Hi ${K.name||'kitty'}! Here are your paw points. Keep it up!`;
   renderNote(v.note);renderCafe();
   drawJar(goal,a);renderAim(goal,a,true);
+  if(localKid){
+    $('aimPick').hidden=true;
+    if(!goal){$('aimName').textContent='Your next prize';$('aimMsg').textContent='Ask a grown-up to set your goal.'}
+  }
   $('shop').innerHTML=(v.rewards||[]).slice().sort(byShop).map(r=>{const g=!!goal&&(goal.id?goal.id===r.id:goal.name===r.name),can=a>=r.cost;
-    return `<div class="rw${g?' goal':''}">${g?'<span class="tag">My prize</span>':''}${picOrIcon(r)}<h3>${esc(r.name)}</h3><span class="cost">${num(r.cost)} paw points</span><span class="need">${can?'You have enough! Ask a grown-up.':`${num(r.cost-a)} more paw points to go`}</span>${r.id?`<div class="row"><button class="ghost" data-aim="${esc(r.id)}" aria-pressed="${g}">${g?'★ My prize':'☆ Aim for this'}</button></div>`:''}</div>`}).join('');
+    return `<div class="rw${g?' goal':''}">${g?'<span class="tag">My prize</span>':''}${picOrIcon(r)}<h3>${esc(r.name)}</h3><span class="cost">${num(r.cost)} paw points</span><span class="need">${can?'You have enough! Ask a grown-up.':`${num(r.cost-a)} more paw points to go`}</span>${!localKid&&r.id?`<div class="row"><button class="ghost" data-aim="${esc(r.id)}" aria-pressed="${g}">${g?'★ My prize':'☆ Aim for this'}</button></div>`:''}</div>`}).join('');
 
-  const can=est.cap>0&&Array.isArray(v.acts)&&v.acts.length>0;
+  const can=!localKid&&est.cap>0&&Array.isArray(v.acts)&&v.acts.length>0;
   $('kSelf').hidden=!can;
   if(can){$('kacts').innerHTML=v.acts.map(x=>`<button class="act" data-kact="${esc(x.id)}"><b>${esc(x.icon)}</b><span>${esc(x.name)}</span><small>${esc(actSmall(x,true))}</small></button>`).join('');
     $('kSelfNote').textContent=est.left>0?`Up to ${num(est.cap)} paw points a day count straight away (${num(est.left)} left today). A grown-up checks bigger things.`:`You've added ${num(est.cap)} paw points today, wow! A grown-up checks new things.`}
@@ -1465,11 +1528,53 @@ async function kidInit(){
     },()=>{$('kidHello').textContent="Can't open your cafe right now. Check the internet and try again."});
   }catch(e){$('kidHello').textContent="Can't open your cafe right now. Check the internet and try again."}
 }
-if(KID)kidInit();else famInit();
+$('wishKind').onchange=()=>{
+  const gift=$('wishKind').value==='gift';
+  $('wName').placeholder=gift?'Roblox gift card':'A goldfish that blows bubbles';
+  $('wWhy').placeholder=gift?'What would you use it for?':'I want my kitty to tap the bowl and make the fish dance!';
+  $('wIcons').querySelector(gift?'[data-wi="🎮"]':'[data-wi="🐱"]').click();
+};
+$('wishKind').onchange();
+if(localMode){
+  $('modeBar').hidden=false;
+  $('modeSwitch').textContent=localKid?'🔐 Grown-ups':'🔒 Kids mode';
+  // The PIN is a local UI lock. Parent access lasts until reload or explicit locking.
+  const derive=async(pin,salt)=>{
+    const material=await crypto.subtle.importKey('raw',utf8.encode(pin),'PBKDF2',false,['deriveBits']);
+    const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:utf8.encode(salt),iterations:600000},material,256);
+    return btoa(String.fromCharCode(...new Uint8Array(bits)));
+  };
+  $('modeSwitch').onclick=()=>{
+    if(unlocked){localStorage.setItem(lockKey,JSON.stringify({...lock,stamp:Date.now()}));location.reload();return}
+    $('pinForm').reset();$('pinError').textContent='';
+    $('pinTitle').textContent=lock?'Grown-ups':'Set a parent PIN';
+    $('pinGo').textContent=lock?'Unlock':'Start Kids mode';
+    $('pinHelp').hidden=$('repeatPin').hidden=!!lock;
+    $('pinOv').classList.add('on');$('pin').focus();
+  };
+  $('pinForm').onsubmit=async e=>{
+    e.preventDefault();
+    if(!lock&&$('pin').value!==$('pinAgain').value){$('pinError').textContent='The PINs don’t match.';return}
+    $('pinGo').disabled=true;
+    try{
+      const salt=lock?.salt||crypto.randomUUID(),hash=await derive($('pin').value,salt);
+      if(!$('pinOv').classList.contains('on'))return;
+      if(lock){
+        if(hash!==lock.hash){$('pinError').textContent='Incorrect PIN. Try again.';$('pin').value='';return}
+        sessionStorage.setItem(passKey,salt);
+      }else localStorage.setItem(lockKey,JSON.stringify({salt,hash}));
+      location.reload();
+    }catch{$('pinError').textContent='Open the secure website and allow browser storage to use Kids mode.'}
+    finally{$('pinGo').disabled=false}
+  };
+  addEventListener('storage',e=>{if(e.key===lockKey||e.key===KEY)location.reload()});
+  addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+  render();
+}else if(KID)kidInit();else{render();famInit()}
 
 (async()=>{
   try{
-    if(KID)return;
+    if(KID||localMode)return;
     db=await window.claude?.use?.('db');if(!db)return;
     docRef=db.doc('quest/state');
     docRef.onSnapshot(snap=>{
