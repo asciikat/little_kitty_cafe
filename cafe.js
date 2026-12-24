@@ -3,7 +3,13 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
   const $=id=>document.getElementById(id);
   const {byId,all,clothes,isClothes,wearing,owned,position}=Collection;
   const money=n=>Math.max(n,0).toLocaleString('en-US');
+  const pawMark='<g fill="#ff90bb" stroke-width="2.6"><path d="M21 39Q21 35 27 30Q32 24 37 30Q43 35 43 39Q43 45 36 43Q32 41 28 43Q21 45 21 39Z"/><ellipse cx="20" cy="28" rx="3" ry="4"/><ellipse cx="28" cy="21" rx="3" ry="4"/><ellipse cx="37" cy="21" rx="3" ry="4"/><ellipse cx="45" cy="28" rx="3" ry="4"/></g>';
   const signs={
+    suitcase:'<path d="M22 18V12Q22 7 27 7H37Q42 7 42 12V18M15 52V57M49 52V57"/><rect x="5" y="17" width="54" height="36" rx="7" fill="#ff96bf"/><path d="M15 18V52M49 18V52"/><path d="M32 22L36 30 45 31 38 38 40 47 32 43 24 47 26 38 19 31 28 30Z" fill="#ffed85" stroke-width="3"/>',
+    book:'<g transform="rotate(9 32 32)"><rect x="11" y="6" width="42" height="52" rx="6" fill="#ae98ff"/><path d="M53 49H17Q6 53 17 58H53Z" fill="#fff7dc"/><path d="M18 7V48" stroke-width="2.5"/><g transform="translate(8 1) scale(.86)">'+pawMark+'</g></g>',
+    pawTag:'<path d="M39 8L57 9 58 28 30 57Q26 61 22 57L6 41Q2 37 6 33Z" fill="#fff0aa"/><circle cx="48" cy="18" r="4" fill="#fff"/><g transform="translate(1 11) scale(.8)">'+pawMark+'</g>',
+    lock:'<path d="M17 30V21A15 15 0 0 1 47 21V30" stroke-width="6"/><rect x="10" y="25" width="44" height="32" rx="8" fill="#ffdc81"/><path d="M32 50C9 36 28 29 32 37C36 29 55 36 32 50Z" fill="#ff79aa" stroke-width="3"/>',
+    letter:'<rect x="5" y="14" width="54" height="38" rx="6" fill="#fff6dc"/><path d="M8 49L27 33M56 49L37 33M7 17L32 37 57 17" fill="#fff"/><path d="M32 45C3 27 25 16 32 27C39 16 61 27 32 45Z" fill="#ff77ab"/>',
     shop:'<path fill="#ffe6ba" d="M10 23h44v31H10z"/><path fill="#fff9e9" d="M16 31h13v11H16z"/><rect x="36" y="32" width="11" height="22" rx="2" fill="#ff91bb"/><path fill="#ff619e" d="M4 23l7-14h42l7 14q0 11-11 5-6 6-12 0-5 6-11 0-6 6-12 0Q4 34 4 23z"/><path fill="#fff8e8" d="M14 23l6-14h8l-2 14q0 10-12 5zM37 23L36 9h8l5 14v5q-6 6-12 0z"/><path fill="#ffacbc" d="M7 53h50v4H7z"/>',
     hanger:'<path fill="none" stroke-width="6" d="M24 14c2-12 19-8 16 1-1 5-8 6-8 11L6 43q-6 5 1 7h50q8-1 1-7L32 26"/><path fill="#ff64a0" d="M32 25Q12 8 16 33q0 10 16 0 18 12 16 0 4-24-16-8Z"/><circle cx="32" cy="29" r="6" fill="#ffe984"/>',
     gamepad:'<path fill="#cfb2ff" d="M16 13h32Q58 12 61 45q1 17-17-1H20Q2 62 3 45q3-33 13-32Z"/><path stroke-width="6" d="M14 28h13m-6.5-6v12"/><circle fill="#ff79ad" cx="46" cy="23" r="4"/><circle fill="#ffe389" cx="51" cy="33" r="4"/><circle fill="#84ebcb" cx="40" cy="33" r="4"/>',
@@ -288,7 +294,8 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
     const away=wearing(state.c).japan;
     if(passport.open)showPassport(state.c);
     const completed=Collection.sights.filter(id=>owned(state.c,id)).length;
-    $('passportGo').textContent='📕 Kitty Passport'+(owned(state.c,'japan')?' · '+completed+'/3':'');
+    $('stampCount').hidden=!owned(state.c,'japan');
+    $('stampCount').textContent=completed+'/3';
     $('outside').innerHTML=away?icon('house')+'Home':icon(garden?'house':'flower')+(garden?'Bedroom':'Garden');
     $('timeOfDay').hidden=garden&&!away;
     $('timeOfDay').innerHTML=icon(night?'sun':'moon');

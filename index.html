@@ -212,9 +212,6 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 #undoCafe{padding:5px 9px;font-size:15px;min-height:34px}
 #undoBar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px}
 #undoBar button,#undoSettings{font-size:15px;padding:8px 12px}
-#modeBar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:14px auto;padding:0 12px}
-#modeBar button{font-size:15px;padding:9px 14px}
-#modeBar a{color:var(--ink);font-weight:800}
 #pinForm,#wishForm{grid-template-columns:minmax(0,1fr)}
 #pinForm{display:grid;gap:14px}
 #pinForm input,#wishForm select,#wishForm textarea{width:100%;font:inherit;color:var(--ink);border:2px solid var(--ink);background:white;border-radius:12px;padding:10px;font-size:16px}
@@ -275,10 +272,16 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
     <button id="shopGo"><i data-picnic="shop"></i>Kitty Café</button>
   </nav>
   <div id="games" hidden></div>
+  <nav id="modeBar" aria-label="More kitty activities" hidden>
+    <button id="adventureGo"><i data-picnic="suitcase"></i><span>Kitty upgrades &amp; travel</span></button>
+    <button id="passportGo"><i data-picnic="book"></i><span>Kitty Passport</span><small id="stampCount" hidden></small></button>
+    <button id="pawGo"><i data-picnic="pawTag"></i><span>Second Hand Paw Shop</span></button>
+    <button id="modeSwitch"><i data-picnic="lock"></i><span id="modeLabel">Kids mode</span></button>
+    <a href="#wishBand" id="ideaLink"><i data-picnic="letter"></i><span id="ideaLabel">My ideas</span></a>
+  </nav>
 </section>
 <main>
 <section class="band"><div class="wrap">
-  <div id="modeBar" hidden><button id="adventureGo" class="hot">✨ Kitty upgrades &amp; travel</button><button id="passportGo">📕 Kitty Passport</button><button id="pawGo">🐾 Second Hand Paw Shop</button><button id="modeSwitch" class="ghost">🔒 Kids mode</button><a href="#wishBand" id="ideaLink">💌 My ideas</a></div>
   <section id="kittySavings" hidden>
     <label for="kittyGoal">🐷 Kitty Savings Jar</label>
     <select id="kittyGoal"></select>
@@ -1573,7 +1576,7 @@ async function wishEdit(key,fn){
 function renderWishes(list){
   if(localMode)K.wishes=S.ideas||[];
   const kid=!!KID,w=list||K.wishes||[];
-  $('ideaLink').textContent=kid?'💌 My ideas':'💌 Ideas ('+w.length+')';
+  $('ideaLabel').textContent=kid?'My ideas':'Ideas ('+w.length+')';
   const show=localMode?true:kid?!!K.key:!!(F.ready&&S.kidKey);
   $('wishBand').hidden=!show;if(!show)return;
   const name=(kid?K.name:S.kid.trim())||'';
@@ -1733,7 +1736,7 @@ $('wishKind').onchange=()=>{
 $('wishKind').onchange();
 if(localMode){
   $('modeBar').hidden=false;
-  $('modeSwitch').textContent=localKid?'🔐 Grown-ups':'🔒 Kids mode';
+  $('modeLabel').textContent=localKid?'Grown-ups':'Kids mode';
   // The PIN is a local UI lock. Parent access lasts until reload or explicit locking.
   const derive=async(pin,salt)=>{
     const material=await crypto.subtle.importKey('raw',utf8.encode(pin),'PBKDF2',false,['deriveBits']);

@@ -200,7 +200,6 @@ body:has(.ov.on),body:has(#parent.on){overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){.backdrop .petal,button{animation:none;transition:none}}
 
-#pawGo{background:#a9f4db;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px var(--line)}
 #categories button[data-mode=sell]{flex:.75}
 #categories button[data-mode=sell][aria-pressed=false],.item[data-sell] .tagline{background:#a9f4db;color:var(--ink)}
 .item[data-sell] .tagline{border-radius:15px;padding:4px 8px}
@@ -251,7 +250,6 @@ body:has(.ov.on),body:has(#parent.on){overflow:hidden}
 @keyframes star-spin{0%,55%{transform:rotate(0)}80%{transform:translateY(-21px) rotate(360deg)}100%{transform:rotate(360deg)}}
 @keyframes fire-pop{50%{transform:translateY(-13px) scale(.87,1.22) rotate(8deg)}}
 
-#passportGo{background:#fff0bd;color:#522343}
 #passport{color:#49223e;background:#fff8e9;border:5px solid #793056;border-radius:24px;width:min(440px,94vw);padding:16px;max-height:92dvh;overflow:auto}
 #passport::backdrop{background:#391036bf}
 #passport header,#passport .prize{display:flex;align-items:center;gap:10px;justify-content:space-between}
@@ -279,3 +277,26 @@ body:has(.ov.on),body:has(#parent.on){overflow:hidden}
 #ups .starOffer{background:#fff1b8;border-color:#ad6100}
 #ups .starOffer small{color:#783900;font-size:13px}
 #ups .starOffer .tagline{background:#ffcf57}
+
+/* Keep the secondary shortcuts inside the same frame as the activity dock. */
+#modeBar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding:0 18px 19px}
+#modeBar>*{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;border:3px solid var(--line);border-radius:19px;box-shadow:0 4px var(--line),inset 0 3px #ffffff75;font:700 clamp(16px,2vw,20px)/1.08 var(--pop);text-align:center;text-decoration:none;text-wrap:balance;color:var(--ink);padding:9px 4px;transition:transform .13s ease}
+#modeBar i{display:block;width:43px;flex:none}
+#modeBar svg{display:block;width:100%}
+#adventureGo{background:#aee5ff}
+#passportGo{background:#ffe28d}
+#pawGo{background:var(--mint)}
+#modeSwitch{background:#d6bcff}
+#ideaLink{background:#ffafd5}
+#stampCount{position:absolute;top:4px;right:4px;background:#fffaf2;padding:2px 4px;border:2px solid var(--line);border-radius:12px;font-size:12px}
+@media(hover:hover){#modeBar>*:hover{transform:translateY(-2px);filter:brightness(1.035)}}
+#modeBar>*:active{transform:translateY(2px)}
+#modeBar>*:focus-visible{outline:3px solid #82109c;outline-offset:-4px}
+@media(max-width:900px){#modeBar{gap:9px;padding:0 11px 15px}#modeBar i{width:34px}}
+@media(max-width:700px){
+ #modeBar{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 6px;padding:0 7px 12px}
+ #modeBar>*{grid-column:span 2;font-size:clamp(12px,3.65vw,16px);border-width:2px;border-radius:13px;box-shadow:0 3px var(--line);gap:2px;padding:6px 2px}
+ #modeBar i{width:32px}
+ #modeBar #modeSwitch,#modeBar #ideaLink{grid-column:span 3;flex-direction:row;gap:6px}
+ #stampCount{font-size:10px;right:2px;top:3px;border-width:1px;padding:2px}
+}
