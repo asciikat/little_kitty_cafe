@@ -1,55 +1,53 @@
-// Firestore security rules for the shared Firebase project (Mission Possible Plus, Ezycal,
-// The Hood and Little Kitty Cafe). Publishing rules replaces ALL of them, so paste this whole file:
-// Firebase console → Firestore Database → Rules → Publish.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // the board: jobs, cash, notes
-    match /boards/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
-    }
-    // The Hood (asciikat/homies)
-    match /homies/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
-    }
-    // Ezycal (asciikat/calendar)
-    match /calendar/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
-    }
-    // Little Kitty Cafe (asciikat/lkc): only the Google emails on a cafe's members list
-    // can open or change it, and only they can add or remove members.
-    function isMember(members) {
+    function adult(members) {
       return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
         && request.auth.token.email_verified == true
         && request.auth.token.email.lower() in members;
     }
-    match /cafes/{cafe} {
-      allow read: if isMember(resource.data.members);
-      allow create: if isMember(request.resource.data.members)
-        && request.resource.data.members.size() <= 10;
-      allow update: if isMember(resource.data.members)
+    match /cafes/{id} {
+      allow read: if adult(resource.data.members);
+      allow create: if adult(request.resource.data.members)
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.members.size() == 1;
+      allow update: if adult(resource.data.members)
+        && request.resource.data.owner == resource.data.owner
         && request.resource.data.members is list
         && request.resource.data.members.size() <= 10;
     }
-    // Her own view: a read-only summary the grown-ups' app writes. The document id is a long
-    // random key that only her link carries. Without signing in she can read it and change only
-    // her wish list, what she did (claims, which the grown-ups' app turns into points itself)
-    // and the prize she picks; the cafe's members can change everything or delete it.
-    function cafeMembers(cafe) {
-      return get(/databases/$(database)/documents/cafes/$(cafe)).data.members;
-    }
-    function kidFieldsOk(d) {
-      return (!('wishes' in d) || (d.wishes is list && d.wishes.size() <= 40))
-        && (!('claims' in d) || (d.claims is list && d.claims.size() <= 30))
-        && (!('pick' in d) || d.pick == null || d.pick is map);
-    }
     match /kidviews/{key} {
-      allow get: if true;
-      allow create: if isMember(cafeMembers(request.resource.data.cafe));
-      allow update: if isMember(cafeMembers(resource.data.cafe))
-        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['wishes', 'claims', 'pick'])
-            && kidFieldsOk(request.resource.data));
-      allow delete: if isMember(cafeMembers(resource.data.cafe));
+      function parent(id) {
+        return adult(get(/databases/$(database)/documents/cafes/$(id)).data.members);
+      }
+      function guest() {
+        return request.auth != null
+          && request.auth.token.firebase.sign_in_provider == 'anonymous';
+      }
+      function paired() {
+        return guest() && resource.data.device == request.auth.uid;
+      }
+      function pair(d) {
+        return guest() && resource.data.device == null
+          && request.time < resource.data.issued + duration.value(5, 'm')
+          && d.device == request.auth.uid
+          && d.diff(resource.data).affectedKeys().hasOnly(['device']);
+      }
+      function play(d) {
+        return paired()
+          && d.diff(resource.data).affectedKeys().hasOnly(['wishes','claims','pick'])
+          && d.wishes is list && d.wishes.size() <= 40
+          && (!('claims' in d) || (d.claims is list && d.claims.size() <= 30))
+          && (!('pick' in d) || d.pick == null || d.pick is map);
+      }
+      allow create: if parent(request.resource.data.cafe)
+        && request.resource.data.issued == request.time
+        && request.resource.data.device == null;
+      allow get: if paired() || parent(resource.data.cafe);
+      allow update: if pair(request.resource.data) || play(request.resource.data)
+        || (parent(resource.data.cafe) && request.resource.data.cafe == resource.data.cafe);
+      allow delete: if parent(resource.data.cafe);
     }
   }
 }

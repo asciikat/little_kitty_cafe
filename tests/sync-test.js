@@ -60,7 +60,7 @@ await A.click('#hist [data-ok]');await W(1800);
 check('Count it adds it',await bal(A)==='400'&&await bal(Kd)==='400',`${await bal(A)} / ${await bal(Kd)}`);
 
 // ---- she picks her prize
-check('the shop: Roblox card first, then five treats',(await Kd.$$eval('#shop h3',e=>e.map(x=>x.textContent))).join()==='Roblox card,Stay up 30 min late,Ice cream trip,Anime keychain,Anime book or manga,Giant kitty plushie');
+check('the shop: Roblox card first, then five treats and iPad',(await Kd.$$eval('#shop h3',e=>e.map(x=>x.textContent))).join()==='Roblox card,Stay up 30 min late,Ice cream trip,Anime keychain,Anime book or manga,Giant kitty plushie,iPad');
 await Kd.click('[data-aim=k6]');await W(1500);
 check('her page aims for the keychain',(await Kd.textContent('#aimName'))==='Anime keychain');
 check('grown-up goal follows her pick',(await A.textContent('#aimName'))==='Anime keychain'&&/Her prize/.test(await A.textContent('[data-rid=k6]')));

@@ -37,9 +37,9 @@ Open `index.html` with its scripts, fonts, styles, icons and manifest in the sam
 
 ## Sharing with another grown-up
 
-This test version saves data in your browser. Choose a name in Settings. To enable family sharing on your own deployment, both grown-ups sign in with Google.
+The main page stays local. Use Grown-ups → **Open family version** on a trusted phone to copy the current save once. Bookmark the family URL with `?family=1`. The local and family saves then progress separately. Daily quests and local PIN controls remain on the original page.
 
-1. Register a web app in Firebase, enable Google sign-in and Firestore, and add the hosting domain to the authorised domains. Configure the deployment copy of `firebase-config.js` with the Firebase web app configuration. Review the café and child view rules in `firestore.rules` before enabling sharing. Never put service account keys or child links into the repository.
+1. For the dedicated littlekittycafe project, enable Google and Anonymous authentication, authorise asciikat.github.io and publish the complete firestore.rules in Firestore. Never publish these rules over a project shared with other apps.
 2. On your phone: Settings → **Sign in with Google** → **Start our cafe from this device**. Your
    points and history become the shared cafe.
 3. Add the other grown-up's Google email, tap **Copy invite link** and send it to them.
@@ -56,10 +56,10 @@ The shared version uses the whole app folder on an authorised HTTPS origin. Keep
 ## Her own view and wish list
 
 Once the cafe is shared, Settings → **Her own view** → **Make her link** gives a private link
-(`…/lkc/?kid=…`) for her iPad or phone. Her page shows her paw points and what they're worth, the
+(`…/little_kitty_cafe/?kid=…`) for her iPad or phone. Her page shows her paw points and what they're worth, the
 kitty jar and bar, the treats and what she did, plus:
 
-- **What did you do today?** She taps what she did. Up to 50 paw points a day count straight away
+- **What did you do today?** She taps what she did. The automatic allowance starts at zero
   (change it in Settings → Her own view, or 0 to turn it off). Anything bigger, like a 3-hour bike
   ride, shows on your phone as "Not counted yet" until you tap **Count it** in History.
 - **Aim for this** on any treat picks the prize she's saving for (you can still star one too).
@@ -67,8 +67,7 @@ kitty jar and bar, the treats and what she did, plus:
 - **Upgrades** for her kitty, which she gets and puts on by herself. The Sell tab offers 75% of the price back in kitty points.
 - **My wish list**, where she adds things she'd love with a picture and why.
 
-No sign-in: the link's long random key is what lets her in, so only share it with her. **Turn off
-her link** stops it at once.
+Open the private link in Safari within five minutes. Firebase anonymously pairs the first browser to use it. Bookmark the link in that browser. Clearing storage, moving to another browser or opening in a standalone home screen app may require a new link. **Turn off her link** deletes that view including its wishes. New purchases are processed when a grown-up has the shared cafe open.
 
 Her wishes show on your page under her wish list: **Put in shop** (you set the price, and it
 becomes a reward), **Seen ♡**, or ✕ to remove. She sees each wish's status.

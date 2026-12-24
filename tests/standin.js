@@ -14,8 +14,8 @@ const ref=(c,id)=>({id,get:async()=>{const d=await fbGet(c,id,em());if(d==='DENI
  onSnapshot(cb,err){const k=c+'/'+id;(subs[k]=subs[k]||[]).push(cb);fbGet(c,id,em()).then(d=>{if(d==='DENIED')err&&err();else cb({exists:!!d,metadata:{hasPendingWrites:false},data:()=>d})});return()=>{subs[k]=subs[k].filter(x=>x!==cb)}}});
 const db={collection:c=>({doc:id=>ref(c,id||Math.random().toString(36).slice(2,14)),where:(f,op,v)=>({get:async()=>{const l=await fbQuery(v);return{empty:!l.length,docs:l.map(x=>({id:x.id,data:()=>x.data}))}}})}),
  runTransaction:async fn=>{let pend;await fn({get:r=>r.get(),update:(r,p)=>{pend=[r,p]}});if(pend)await pend[0].update(pend[1])}};
-authObj={user:null,onAuthStateChanged(cb){this.cb=cb;setTimeout(()=>cb(this.user))},async signInWithPopup(){this.user={email:window.__email,uid:window.__email};this.cb(this.user)},async signOut(){this.user=null;this.cb(null)}};
-window.firebase={apps:[],initializeApp(){this.apps.push(1)},auth:Object.assign(()=>authObj,{GoogleAuthProvider:class{}}),firestore:Object.assign(()=>db,{FieldValue:{arrayUnion:v=>({__op:'u',v}),arrayRemove:v=>({__op:'r',v})}})};
+authObj={user:null,onAuthStateChanged(cb){this.cb=cb;setTimeout(()=>cb(this.user));return ()=>{}},async signInAnonymously(){return {user:{uid:"test-device"}}},async signInWithPopup(){this.user={email:window.__email,uid:window.__email};this.cb(this.user)},async signOut(){this.user=null;this.cb(null)}};
+window.firebase={apps:[],initializeApp(){this.apps.push(1)},auth:Object.assign(()=>authObj,{GoogleAuthProvider:class{}}),firestore:Object.assign(()=>db,{FieldValue:{serverTimestamp:()=>Date.now(),arrayUnion:v=>({__op:'u',v}),arrayRemove:v=>({__op:'r',v})}})};
 })()`;
 // The same limits as kidviews in firestore.rules: without being a member, her page may change only
 // wishes (up to 40), claims (up to 30) and pick (a map or null).
@@ -56,7 +56,7 @@ async function open(ctx,email,url,edit,arg){const p=await ctx.newPage();
   await p.exposeFunction('fbGet',(c,id,e)=>{const d=docs[c][id];if(!d)return null;if(c==='kidviews')return d;return isMem(c,id,e)?d:'DENIED'});
   await p.exposeFunction('fbSet',(c,id,d,e)=>{if(c==='cafes'&&!d.members.includes(e))return'permission-denied';if(c==='kidviews'&&!(docs.cafes[d.cafe]&&docs.cafes[d.cafe].members.includes(e)))return'permission-denied';if(tooBig(id,d))return'invalid-argument';docs[c][id]=JSON.parse(JSON.stringify(d));bcast(c,id)});
   await p.exposeFunction('fbUpdate',(c,id,pt,e)=>{if(!docs[c][id])return'not-found';const d={...docs[c][id]};
-    if(!isMem(c,id,e)){if(!(c==='kidviews'&&kidOk(pt)))return'permission-denied'}
+    if(!isMem(c,id,e)){if(!(c==='kidviews'&&(kidOk(pt)||(Object.keys(pt).length===1&&pt.device==='test-device'&&(!d.device||d.device===pt.device)))))return'permission-denied'}
     for(const[k,v]of Object.entries(pt)){if(v&&v.__op==='u'){if(!d[k].includes(v.v))d[k]=[...d[k],v.v]}else if(v&&v.__op==='r')d[k]=d[k].filter(x=>x!==v.v);else d[k]=JSON.parse(JSON.stringify(v))}
     if(tooBig(id,d))return'invalid-argument';docs[c][id]=d;bcast(c,id)});
   await p.exposeFunction('fbDel',(c,id,e)=>{if(!isMem(c,id,e))return'permission-denied';delete docs[c][id];bcast(c,id)});

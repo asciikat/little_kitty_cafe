@@ -482,6 +482,11 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 <div id="parent" role="dialog" aria-modal="true" aria-labelledby="pT"><div class="band"><div class="wrap">
   <div class="top"><h1 id="pT">Settings</h1><button class="ghost" id="undoSettings" hidden>↶ Undo</button><button id="closeParent">Done</button></div>
 
+  <div class="pp" id="familyEntry" hidden>
+    <h2>Family sharing</h2>
+    <p class="note">Open on a grown-up’s phone. The first time, this copies your progress into a separate family save. Keep using the family bookmark for shared updates. Daily quests stay here on this device.</p>
+    <button id="familyOpen">Open family version</button>
+  </div>
   <div class="pp" id="famBox" hidden>
     <h2>Share with family</h2>
     <p id="famStatus" style="margin:0"></p>
@@ -505,7 +510,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
     <p style="margin:0" id="kidStatus"></p>
     <div class="btns"><button class="hot" id="kidMake">Make her link</button><button id="kidCopy">Copy her link</button><button class="ghost" id="kidOff">Turn off her link</button></div>
     <input id="kidLink" readonly aria-label="Her link" hidden>
-    <p class="note" style="margin:0">Open her link on her iPad or phone, then use Share → Add to Home Screen so it opens like an app. She sees her paw points, the treats and what she did, picks the prize she's saving for, and can add to her wish list. Anyone with the link can see her page, so only share it with her.</p>
+    <p class="note" style="margin:0">Open this private link in Safari on her iPad within five minutes. Bookmark it there. Only the first browser can pair. If it expires, turn it off and make a new one.</p>
     <div id="kidMore" hidden style="display:grid;gap:12px">
       <h3>Points she adds herself</h3>
       <div class="set"><label>Points a day that count straight away<input id="kCap" type="number" min="0" step="1" inputmode="numeric"></label></div>
@@ -587,7 +592,8 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 <script src="cafe.js"></script>
 <script>
 {
-const KEY='pointquest.v1';
+const familyPage=window.LKC_FIREBASE?.projectId==='littlekittycafe';
+const KEY=familyPage?'pointquest.family.v1':'pointquest.v1';
 const uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -623,13 +629,23 @@ const FIRST=[
   {id:'r4',icon:'🐱',name:'Giant kitty plushie',cost:600}];
 const STARTERS=[...FIRST,...KITTY],SMALL=['r2','r1','k6','k1','r4'];
 const IPAD=rate=>({id:'ipad400',icon:'📱',name:'iPad',cost:400*rate});
-const fresh=()=>({v:1,kid:'',rate:100,goal:'rb10',updated:Date.now(),selfCap:50,weekCap:10,bigV:1,bigAt:Date.now(),
+const fresh=()=>({v:1,kid:'',rate:100,goal:'rb10',updated:Date.now(),selfCap:familyPage?0:50,weekCap:10,bigV:1,bigAt:Date.now(),
  acts:actsAt(100),actsV:2,tiersV:1,simpleV:1,
  queue:['ipad400'],rewards:[CARD(100),IPAD(100),...SMALL.map(starter)],kitty:2,shopV:1,cardV:1,
  closet:{},log:[]});
 
 let S;
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+try{
+  S=JSON.parse(localStorage.getItem(KEY));
+  if(familyPage && !S && !new URLSearchParams(location.search).has('kid')){
+    if(localStorage.getItem('pointquest.v1.parentLock')){
+      location.replace(location.pathname);
+      throw Error('Open family sharing from Grown-ups');
+    }
+    S=JSON.parse(localStorage.getItem('pointquest.v1'));
+    if(S)S.selfCap=0;
+  }
+}catch(e){}
 const hotData=window.claude?.hot?.data;
 if(hotData&&hotData.v)S=hotData;
 if(!S||!S.v)S=fresh();
@@ -1532,7 +1548,7 @@ function renderFam(){
   $('famJoin').hidden=!(F.user&&F.state==='none');
   $('famMembers').hidden=!F.ready;
   $('famList').innerHTML=F.members.map(e=>`<li><span class="what"><b>${esc(e)}</b>${e===me()?'<small>You</small>':''}</span>${F.members.length>1?`<button class="x" data-unshare="${esc(e)}" aria-label="Stop sharing with ${esc(e)}">✕</button>`:''}</li>`).join('');
-  $('famLink').value=F.cafe?location.origin+location.pathname+'#cafe-'+F.cafe:'';
+  $('famLink').value=F.cafe?location.origin+location.pathname+'?family=1#cafe-'+F.cafe:'';
 }
 function famLoad(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.append(s)})}
 async function famInit(){
@@ -1543,7 +1559,7 @@ async function famInit(){
       await famLoad(b+'firebase-app-compat.js');await famLoad(b+'firebase-auth-compat.js');await famLoad(b+'firebase-firestore-compat.js')}
     if(!firebase.apps.length)firebase.initializeApp(F.cfg);
     F.auth=firebase.auth();
-    F.auth.onAuthStateChanged(u=>{F.user=u;if(u)famSignedIn();else{famStop();F.state='off';renderFam()}});
+    F.auth.onAuthStateChanged(u=>{F.user=u?.isAnonymous?null:u;if(F.user)famSignedIn();else{famStop();F.state='off';renderFam()}});
   }catch(e){F.state='fail';renderFam()}
 }
 $('famSign').onclick=async()=>{
@@ -1663,13 +1679,13 @@ $('nGo').onclick=()=>{const t=$('nText').value.trim();if(!t){toast('Write a litt
 $('nOff').onclick=()=>{S.note=null;save(1);renderKidBox();toast('Note taken down')};
 $('kidMake').onclick=async()=>{
   if(!F.ready)return;$('kidMake').disabled=true;
-  try{const ref=kdb().doc();await ref.set({...kidSummary(),wishes:[],updatedAt:Date.now()});S.kidKey=ref.id;K.last='';save(1);kidWatch();renderKidBox();toast('Her link is ready. Copy it and open it on her iPad.')}
+  try{const ref=kdb().doc();await ref.set({...kidSummary(),device:null,issued:firebase.firestore.FieldValue.serverTimestamp(),wishes:S.ideas||[],updatedAt:Date.now()});S.kidKey=ref.id;K.last='';save(1);kidWatch();renderKidBox();toast('Her link is ready. Copy it and open it on her iPad.')}
   catch(e){toast("Couldn't make it: "+((e&&e.code)||'error'))}
   $('kidMake').disabled=false;
 };
 $('kidCopy').onclick=async()=>{try{await navigator.clipboard.writeText(kidLink());toast('Her link is copied')}catch(e){$('kidLink').hidden=false;$('kidLink').select();toast('Copy the link in the box')}};
 $('kidOff').onclick=()=>message('🔒','Turn off her link?','Her page and wish list stop working. You can make a new link any time.',[{t:'Keep it',hot:1},{t:'Turn it off',fn:async()=>{
-  try{await kdb().doc(S.kidKey).delete()}catch(e){}S.kidKey='';save(1);kidWatch();renderKidBox();toast('Her link is off')}}]);
+  try{await kdb().doc(S.kidKey).delete()}catch(e){toast('Could not disconnect. Check your connection and retry.');return}S.kidKey='';save(1);kidWatch();renderKidBox();toast('Her link is off')}}]);
 async function kvEdit(key,fn){await firebase.firestore().runTransaction(async t=>{const ref=kdb().doc(key);const s=await t.get(ref);if(!s.exists)throw{code:'gone'};t.update(ref,fn(s.data()))})}
 async function wishEdit(key,fn){
   if(!localMode)return kvEdit(key,d=>({wishes:fn(d.wishes||[])}));
@@ -1827,14 +1843,26 @@ async function kidInit(){
   $('kidHello').textContent='Opening your kitty cafe…';
   try{
     if(!F.cfg)throw 0;
-    if(!window.firebase){const b='https://www.gstatic.com/firebasejs/10.12.2/';await famLoad(b+'firebase-app-compat.js');await famLoad(b+'firebase-firestore-compat.js')}
+    if(!window.firebase){const b='https://www.gstatic.com/firebasejs/10.12.2/';await famLoad(b+'firebase-app-compat.js');await famLoad(b+'firebase-auth-compat.js');await famLoad(b+'firebase-firestore-compat.js')}
     if(!firebase.apps.length)firebase.initializeApp(F.cfg);
+    const auth=firebase.auth();
+    await new Promise((ok,no)=>{const stop=auth.onAuthStateChanged(()=>{stop();ok()},no)});
+    if(auth.currentUser && !auth.currentUser.isAnonymous){
+      $('kidHello').textContent='Open this link on her iPad, away from the grown-up sign-in.';
+      return;
+    }
+    const user=auth.currentUser||(await auth.signInAnonymously()).user;
+    // The first device claims the private link without reading any family data.
+    await kdb().doc(KID).update({device:user.uid});
     K.key=KID;
     kdb().doc(KID).onSnapshot(x=>{
       if(!x.exists){$('kidHello').textContent='This link is turned off. Ask a grown-up for a new one.';['wishBand','aim','kSelf','noteCard','wkm'].forEach(i=>$(i).hidden=true);return}
       renderKid(x.data());
-    },()=>{$('kidHello').textContent="Can't open your cafe right now. Check the internet and try again."});
-  }catch(e){$('kidHello').textContent="Can't open your cafe right now. Check the internet and try again."}
+    },err=>{
+      if(err.code==='permission-denied')location.reload();
+      else $('kidHello').textContent='Check your connection and try again.';
+    });
+  }catch(e){$('kidHello').textContent=e?.code==='permission-denied'?'Link expired, already paired or turned off. Ask a grown-up for a new link.':'Check your connection and try opening the link again.'}
 }
 $('wishKind').onchange=()=>{
   const gift=$('wishKind').value==='gift';
@@ -1844,6 +1872,16 @@ $('wishKind').onchange=()=>{
 };
 $('wishKind').onchange();
 if(localMode){
+  if(!localKid && window.LKC_FAMILY_AVAILABLE){
+    $('familyEntry').hidden=false;
+    $('familyOpen').onclick=()=>{
+      try{
+        const key='pointquest.family.v1';
+        if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({...S,selfCap:0}));
+        location.assign('?family=1');
+      }catch{toast('Could not copy your progress. Save a backup first.')}
+    };
+  }
   $('modeBar').hidden=false;
   $('modeLabel').textContent=localKid?'Grown-ups':'Kids mode';
   // The PIN is a local UI lock. Parent access lasts until reload or explicit locking.
