@@ -81,3 +81,7 @@ For checks, run each tests/*-test.js with Node and Playwright Chromium. The suit
 On the local version, select **Kids mode** below the bedroom and set a separate 4–8 digit parent PIN. Keep it safe. Select **Grown-ups** to unlock, then **Kids mode** or reload to lock again. This protects the normal controls on this browser. It does not secure the device against someone editing browser storage. Clearing site data removes the PIN and local progress.
 
 Kids can spend kitty points and decorate. Paw points, goals, payouts and activity logs are read-only. **My ideas** saves notes for Kitty Café upgrades or gifts on this browser. A parent can mark either as seen and turn a gift into a reward. The optional Firebase child links have separate permissions and do not use this PIN.
+
+## Undo and Redo
+
+On the local version, use Undo and Redo below the bedroom for up to 20 recent changes. Settings also has an Undo button and the café offers Undo when the latest change involved the kitty or room. Undoing a purchase restores the previous outfit, room and kitty points. Reloading or switching modes clears this history. Undo changes app records only and cannot reverse a gift already handed out.
