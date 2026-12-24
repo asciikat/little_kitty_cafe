@@ -513,9 +513,10 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
   <div class="pp" id="kidBox" hidden>
     <h2>Her own view</h2>
     <p style="margin:0" id="kidStatus"></p>
-    <div class="btns"><button class="hot" id="kidMake">Make her link</button><button id="kidCopy">Copy her link</button><button class="ghost" id="kidOff">Turn off her link</button></div>
+    <div class="btns"><button class="hot" id="kidMake">Make her link</button><button id="kidRenew" class="hot" hidden>New QR code</button><button id="kidCopy">Copy her link</button><button class="ghost" id="kidOff">Turn off her link</button></div>
+    <div id="kidQR" style="width:min(100%,270px);margin:auto;line-height:0" hidden></div>
     <input id="kidLink" readonly aria-label="Her link" hidden>
-    <p class="note" style="margin:0">Open this private link in Safari on her iPad within five minutes. Bookmark it there. Only the first browser can pair. If it expires, turn it off and make a new one.</p>
+    <p class="note" style="margin:0">Scan with the iPad Camera and open in Safari within five minutes. Bookmark the page there. Only the first browser can pair. New QR code keeps her wishes and disconnects the previous browser.</p>
     <div id="kidMore" hidden style="display:grid;gap:12px">
       <h3>Points she adds herself</h3>
       <div class="set"><label>Points a day that count straight away<input id="kCap" type="number" min="0" step="1" inputmode="numeric"></label></div>
@@ -588,6 +589,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <script src="firebase-config.js?v=2"></script>
+<script src="qrcode.js"></script>
 <script src="room.js"></script>
 <script src="christmas.js"></script>
 <script src="adventures.js"></script>
@@ -1617,9 +1619,11 @@ function kidSchedule(){if(!S.kidKey||!F.ready)return;const j=JSON.stringify(kidS
 async function kidPush(j){if(!F.ready||!S.kidKey)return;try{await kdb().doc(S.kidKey).update({...JSON.parse(j),updatedAt:Date.now()});K.last=j}catch(e){}}
 function kidWatch(){
   if(K.key===(S.kidKey||''))return;
-  if(K.unsub)K.unsub();K.unsub=null;K.key=S.kidKey||'';K.wishes=[];K.last='';
+  if(K.unsub)K.unsub();K.unsub=null;K.key=S.kidKey||'';K.wishes=[];K.last='';K.pair=null;renderKidBox();
   if(!K.key){renderWishes();return}
-  K.unsub=kdb().doc(K.key).onSnapshot(x=>{const d=x.exists?x.data():{};K.wishes=d.wishes||[];renderWishes();renderKidBox();kidAbsorb(d)},()=>{});
+  K.unsub=kdb().doc(K.key).onSnapshot(x=>{const d=x.exists?x.data():{};K.pair={paired:!!d.device,issued:d.issued?.toMillis?.()||Number(d.issued)||0};
+    K.wishes=d.wishes||[];renderWishes();renderKidBox();kidAbsorb(d)
+  },()=>{$('kidStatus').textContent='Could not check pairing. Refresh family settings.'});
 }
 // Turn what her page sent into the cafe: each claim becomes an entry with the fixed id 'c'+claim.id
 // (so two phones doing it at once make the same entry). Up to capOf() points a day count at once;
@@ -1662,12 +1666,33 @@ function kidAbsorb(d){
     .catch(()=>{K.last=''}).finally(()=>{K.busy=false;if(K.again){K.again=false;kidAbsorb(K.lastDoc)}});
 }
 function kidLink(){return location.origin+location.pathname+'?kid='+(S.kidKey||'')}
+function pairingStatus(){
+  const qr=$('kidQR'),on=!!S.kidKey,pair=K.key===S.kidKey?K.pair:null;
+  const left=pair?Math.ceil((pair.issued+300000-Date.now())/1000):0;
+  const active=on&&pair&&!pair.paired&&left>0;
+  $('kidStatus').textContent=!on?'Make a private link for her iPad.':!pair?'Checking link…':
+    pair.paired?'Paired ✓ Use the bookmark in the original browser.':
+    left<=0?'Pairing expired. Tap New QR code.':
+    'Scan within '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+  $('kidCopy').hidden=!active;
+  qr.hidden=!active||!window.qrcode;
+  if(!active){qr.replaceChildren();qr.dataset.key='';$('kidLink').hidden=true;return}
+  if(window.qrcode&&qr.dataset.key!==S.kidKey){
+    const code=qrcode(0,'M');
+    code.addData(kidLink());code.make();
+    qr.innerHTML=code.createSvgTag({scalable:true,title:'Scan to pair her iPad'});
+    qr.dataset.key=S.kidKey;
+  }
+}
+if(F.cfg&&!KID)setInterval(()=>{
+  if(F.ready&&$('parent').classList.contains('on')&&S.kidKey)pairingStatus();
+},1000);
 function renderKidBox(){
   if(!F.cfg)return;
   $('kidBox').hidden=!F.ready;
   const on=!!S.kidKey;
-  $('kidStatus').textContent=on?`Her link is on.${K.wishes.length?` ${K.wishes.length} wish${K.wishes.length===1?'':'es'} on her list.`:''}`:'Make a link just for her: she sees her points and can ask for things on a wish list.';
-  $('kidMake').hidden=on;$('kidCopy').hidden=!on;$('kidOff').hidden=!on;
+  $('kidMake').hidden=on;$('kidRenew').hidden=$('kidOff').hidden=!on;
+  pairingStatus();
   $('kidLink').value=on?kidLink():'';
   $('kidMore').hidden=!on;
   if(document.activeElement!==$('kCap'))$('kCap').value=capOf();
@@ -1684,10 +1709,31 @@ $('nGo').onclick=()=>{const t=$('nText').value.trim();if(!t){toast('Write a litt
 $('nOff').onclick=()=>{S.note=null;save(1);renderKidBox();toast('Note taken down')};
 $('kidMake').onclick=async()=>{
   if(!F.ready)return;$('kidMake').disabled=true;
-  try{const ref=kdb().doc();await ref.set({...kidSummary(),device:null,issued:firebase.firestore.FieldValue.serverTimestamp(),wishes:S.ideas||[],updatedAt:Date.now()});S.kidKey=ref.id;K.last='';save(1);kidWatch();renderKidBox();toast('Her link is ready. Copy it and open it on her iPad.')}
+  try{const ref=kdb().doc();await ref.set({...kidSummary(),device:null,issued:firebase.firestore.FieldValue.serverTimestamp(),wishes:S.ideas||[],updatedAt:Date.now()});S.kidKey=ref.id;K.last='';save(1);kidWatch();renderKidBox();toast('QR code ready. Scan it with the iPad Camera.')}
   catch(e){toast("Couldn't make it: "+((e&&e.code)||'error'))}
   $('kidMake').disabled=false;
 };
+$('kidRenew').onclick=()=>message('📱','Make a new QR code?',
+  'The old link and any paired browser will stop working. Her wishes and progress stay saved.',
+  [{t:'Cancel'},{t:'New QR code',hot:1,fn:renewPairing}]);
+async function renewPairing(){
+  if(!F.ready||!S.kidKey||$('kidRenew').disabled)return;
+  const key=S.kidKey,old=kdb().doc(key),fresh=kdb().doc(),cafe=F.ref;
+  $('kidRenew').disabled=$('kidOff').disabled=true;
+  try{
+    await firebase.firestore().runTransaction(async tx=>{
+      const family=(await tx.get(cafe)).data(),view=(await tx.get(old)).data();
+      if(family.state.kidKey!==key||view.cafe!==cafe.id)throw Error('Refresh family settings');
+      tx.set(fresh,{...view,device:null,issued:firebase.firestore.FieldValue.serverTimestamp()});
+      tx.update(cafe,{'state.kidKey':fresh.id,'state.cfgAt':Math.max(Date.now(),(family.state.cfgAt||0)+1,(S.cfgAt||0)+1)});
+      tx.delete(old);
+    });
+    if(F.ref!==cafe)return;
+    S.kidKey=fresh.id;save(1);kidWatch();renderKidBox();
+    $('kidBox').scrollIntoView({block:'start'});
+  }catch(e){toast('Could not renew. Refresh family settings and try again.')}
+  finally{$('kidRenew').disabled=$('kidOff').disabled=false}
+}
 $('kidCopy').onclick=async()=>{try{await navigator.clipboard.writeText(kidLink());toast('Her link is copied')}catch(e){$('kidLink').hidden=false;$('kidLink').select();toast('Copy the link in the box')}};
 $('kidOff').onclick=()=>message('🔒','Turn off her link?','Her page and wish list stop working. You can make a new link any time.',[{t:'Keep it',hot:1},{t:'Turn it off',fn:async()=>{
   try{await kdb().doc(S.kidKey).delete()}catch(e){toast('Could not disconnect. Check your connection and retry.');return}S.kidKey='';save(1);kidWatch();renderKidBox();toast('Her link is off')}}]);
@@ -1867,7 +1913,7 @@ async function kidInit(){
       if(err.code==='permission-denied')location.reload();
       else $('kidHello').textContent='Check your connection and try again.';
     });
-  }catch(e){$('kidHello').textContent=e?.code==='permission-denied'?'Link expired, already paired or turned off. Ask a grown-up for a new link.':'Check your connection and try opening the link again.'}
+  }catch(e){$('kidHello').textContent=e?.code==='permission-denied'?'Could not pair. Ask a grown-up to tap New QR code under Her own view, then scan with the iPad Camera.':'Check your connection and try opening the link again.'}
 }
 $('wishKind').onchange=()=>{
   const gift=$('wishKind').value==='gift';
