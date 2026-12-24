@@ -282,6 +282,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 </section>
 <main>
 <section class="band"><div class="wrap">
+  <button id="christmasGo" hidden><i id="koalaIcon"></i><span>Christmas in Australia<small id="ozCountdown"></small></span><b>Advent ›</b></button>
   <section id="kittySavings" hidden>
     <label for="kittyGoal">🐷 Kitty Savings Jar</label>
     <select id="kittyGoal"></select>
@@ -353,10 +354,20 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 </div></section>
 </main>
 
+<dialog id="advent" aria-labelledby="adventTitle">
+  <header><h2 id="adventTitle">Christmas in Australia</h2><button id="adventDone">Done</button></header>
+  <div id="ozPreview"></div>
+  <button id="ozVisit"></button>
+  <h3 id="adventCount"></h3>
+  <p id="adventHint"></p>
+  <div id="doors"></div>
+  <p id="adventNews" aria-live="polite"></p>
+</dialog>
 <dialog id="passport" aria-labelledby="passportTitle">
   <header><h2 id="passportTitle">Kitty Passport</h2><button id="passportClose">Done</button></header>
   <div id="passportPage"></div>
   <button id="flightGo" class="hot"></button>
+  <button id="aussieStamp"></button>
 </dialog>
 <div class="ov" id="pinOv" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
 <form class="box" id="pinForm" autocomplete="off">
@@ -538,6 +549,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 
 <script src="firebase-config.js"></script>
 <script src="room.js"></script>
+<script src="christmas.js"></script>
 <script src="adventures.js"></script>
 <script src="kitty.js"></script>
 <script src="collection.js"></script>
@@ -722,7 +734,7 @@ const herUsed=t=>{const d=new Date(t).toDateString();return S.log.reduce((n,e)=>
 // the price of what she owns, so there is nothing to keep in step with the log.
 // Clothing, furniture, homes and saved outfits share the same per-item merge.
 const LOOKS=Collection.all;
-const kpEarned=()=>(S.questWallet?.total||0)+S.log.reduce((n,e)=>ok(e)&&isGain(e)?n+xpOf(e):n,0);
+const kpEarned=()=>Collection.adventTotal(S.closet)+(S.questWallet?.total||0)+S.log.reduce((n,e)=>ok(e)&&isGain(e)?n+xpOf(e):n,0);
 const kpSpent=Collection.spent, dress=Collection.change;
 function mergeLooks(a,b){
   const c={...(b||{})};

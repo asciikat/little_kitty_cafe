@@ -34,8 +34,8 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
   const verbs={bed:'Nap',fish:'Make faces',gift:'Open present',desk:'Play a game',lamp:'Change lighting',plush:'Dance',pillow:'Nap',lights:'Change lighting',blanket:'Nap'};
   function world(c,editor,previewTrip=mode==='advanced') {
     const w=wearing(c),outside=!editor && garden;
-    const holiday=w.japan&&(!editor||previewTrip);
-    const scene=holiday?Adventures.japan(night,!!action):outside?GardenArt('park'):RoomArt.background(night,w.castle?'castle':w.studio?'studio':'');
+    const holiday=(w.japan||w.australia)&&(!editor||previewTrip);
+    const scene=holiday?(w.australia?Christmas.scene:Adventures.japan)(night,!!action):outside?GardenArt('park'):RoomArt.background(night,w.castle?'castle':w.studio?'studio':'');
     const active=editor?'':action;
     let result=`<div class="backdrop">${scene}</div>`;
     for(const [id,p] of Object.entries(RoomArt.pieces)){
@@ -90,6 +90,60 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
       $('scene').innerHTML=world(read().c,false);
     },3200);
   }
+  const advent=$('advent');
+  $('koalaIcon').innerHTML=Adventures.icon(byId('buddykoala'));
+  let calendarDay='';
+  function drawChristmas({c,off}){
+    const {year,days,title,available}=Christmas.season();
+    const after=days>300&&available===25;
+    calendarDay=new Date().toDateString();
+    $('christmasGo').hidden=!!off;
+    $('ozCountdown').textContent=after?'Open missed doors until 31 December':title;
+    if(!advent.open)return;
+    $('ozVisit').textContent=wearing(c).australia?'Back to bedroom':'Visit Sydney beach · Free';
+    $('adventCount').textContent=after?'Christmas week':title;
+    $('adventHint').textContent=available?'Open a door for kitty points. Catch up until 31 December.':'Doors open from 1 to 25 December. The beach is open all year!';
+    let opened=0;
+    $('doors').innerHTML=Array.from({length:25},(_,index)=>{
+      const n=index+1,key=`advent${year}_${n}`,done=owned(c,key);
+      if(done)opened++;
+      const label=done?'Opened':n>available?'Locked':'Open';
+      return `<button data-door="${n}" aria-label="${label} December ${n}" class="${done?'unwrapped':''}" ${done||n>available?'disabled':''}>${n}<small>${done?'+'+Christmas.reward(n):n===25?'🐨':n<=available?'🎁':'✦'}</small></button>`;
+    }).join('');
+    $('adventNews').textContent=opened+' / 25 opened · '+(owned(c,'buddykoala')?'Find your koala in Collectibles!':'A koala surprise awaits on Christmas Day.');
+  }
+  function updateDay(){
+    if(new Date().toDateString()!==calendarDay)drawChristmas(read());
+  }
+  document.addEventListener('visibilitychange',updateDay);
+  addEventListener('focus',updateDay);
+  setInterval(updateDay,15000);
+  function openCalendar(){
+    $('ozPreview').innerHTML=Christmas.scene(night,false);
+    advent.showModal();drawChristmas(read());advent.scrollTop=0;
+  }
+  $('christmasGo').onclick=openCalendar;
+  $('adventDone').onclick=()=>advent.close();
+  $('ozVisit').onclick=async()=>{
+    const on=wearing(read().c).australia?0:1;
+    garden=false;
+    if(await apply([{look:'australia',get:1,on}])){
+      advent.close();$('scene').scrollIntoView({block:'center'});
+      if(on)react('happy');
+    }
+  };
+  $('doors').onclick=async e=>{
+    const b=e.target.closest('button[data-door]');
+    if(!b||b.disabled)return;
+    const n=Number(b.dataset.door),{year,available}=Christmas.season();
+    if(n>available||calendarDay!==new Date().toDateString())return drawChristmas(read());
+    b.disabled=true;
+    if(!await apply([{look:`advent${year}_${n}`}])){
+      drawChristmas(read());return;
+    }
+    $('adventNews').textContent='🎁 +'+Christmas.reward(n)+' kitty points! '+(n===25?'Your Christmas koala is in Collectibles.':'December '+n+' opened.');
+    $('doors').querySelector('[data-door="'+n+'"]')?.animate?.([{transform:'scale(.7)'},{transform:'scale(1)'}],{duration:300});
+  };
   const passport=$('passport');
   const sightHints=['Switch day or night with the sun or moon.','Tap kitty to launch fireworks.','Open Playtime and choose Dance.'];
   function showPassport(c){
@@ -104,9 +158,11 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
       <p>${stamped?'Unlimited return trips · '+count+' of 3 complete':'Your first trip stamps this page. One ticket covers every visit.'}</p>
       <ul>${Collection.sights.map((id,i)=>`<li><span>${owned(c,id)?'✅':'○'}</span> ${sightHints[i]}</li>`).join('')}</ul>
       <div class="prize">${Adventures.icon(byId('buddysakura'))}<div><b>Sakura charm</b><br>${count===3?'Yours forever! Wear it in Collectibles.':'Complete all three in Japan to unlock it.'}</div></div>`;
+    $('aussieStamp').textContent=owned(c,'australia')?'🐨 Australia · '+new Date(c.australia.got).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'🐨 Christmas in Australia · Free';
     $('flightGo').textContent=!stamped?'View ticket · '+money(byId('japan').pts)+' kitty points':away?'Explore Japan':'Return to Japan · Free';
   }
   $('passportGo').onclick=()=>{showPassport(read().c);passport.showModal()};
+  $('aussieStamp').onclick=()=>{passport.close();openCalendar()};
   $('passportClose').onclick=()=>passport.close();
   $('flightGo').onclick=async()=>{
     const {c}=read();
@@ -137,7 +193,8 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
     else react(({bed:'sleep',blanket:'sleep',pillow:'sleep',gift:'gift',fish:'fish',desk:'game',plush:'dance'})[id]);
   };
   $('outside').onclick=()=>{
-    if(wearing(read().c).japan){garden=false;apply([{look:'japan',on:0}]);return}
+    const w=wearing(read().c);
+    if(w.japan||w.australia){garden=false;apply([{look:w.japan?'japan':'australia',on:0}]);return}
     garden=!garden;render()};
   $('timeOfDay').onclick=()=>{switchLight();discover('jpLights')};
   $('playGo').onclick=()=>{
@@ -184,7 +241,7 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
   function tile(l,c,w,left) {
     const id=l.id,have=owned(c,id),on=w[id];
     const price=`<span class="price">${icon('bow')}${money(l.pts)}</span>`;
-    const cap=l.slot==='trip'&&have?(on?'Go home':'Fly to Japan'):have?(on?equipLabel(l):'Owned'):price;
+    const cap=id==='australia'?(on?'Advent calendar':'Free · Advent calendar'):l.slot==='trip'&&have?(on?'Go home':'Fly to Japan'):have?(on?equipLabel(l):'Owned'):price;
     const card=`<i class="sample">${productIcon(l)}</i><span class="itemName">${l.name}</span><span class="tagline">${cap}</span>`;
     const info=mode==='advanced'&&!have&&left>0&&left<l.pts?`<small>${money(l.pts-left)} to go</small>`:'';
     const attrs=have?`data-wear="${id}" data-on="1" aria-pressed="${!!on&&(!l.options||on===1)}"`:`data-get="${id}"`;
@@ -226,7 +283,7 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
     }else if(!drag)mirror.innerHTML=world(c,true);
     if(sell)mirror.insertAdjacentHTML('beforeend','<div class="awning"></div><div class="counter">🐾 75% back · ⭐ 120% 🐾</div>');
     const buttons=$('editActions');
-    if(advanced)buttons.innerHTML='<span>'+ (filter==='trip'?'Japan · Mount Fuji & the cherry blossoms':w.japan?'Japan · Tap your kitty for fireworks!':'Keep your clothes. Each style comes with a collectible.')+'</span>';
+    if(advanced)buttons.innerHTML='<span>'+ (filter==='trip'?'Choose your holiday':w.japan?'Japan · Tap your kitty for fireworks!':'Keep your clothes. Each style comes with a collectible.')+'</span>';
     else if(shop)buttons.innerHTML='<button id="upgradeLink" data-mode="advanced">✨ Kitty upgrades &amp; travel</button>';
     else if(sell)buttons.innerHTML='<span>Starred items are worth extra on their first sale!</span>';
     else if(closet){
@@ -252,7 +309,8 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
     box.classList.toggle('travelCards',advanced&&filter==='trip');
     box.innerHTML=filter==='saved'?looks(c):base+list.map(l=>tile(l,c,w,left)).join('');
     if(advanced&&filter==='trip'){
-      box.querySelector('.sample').innerHTML='<div class="postcard">'+Adventures.japan(night,false)+'</div>';
+      box.querySelector('[data-look=australia] .sample').innerHTML='<div class="postcard">'+Christmas.scene(night,false)+'</div>';
+      box.querySelector('[data-look=japan] .sample').innerHTML='<div class="postcard">'+Adventures.japan(night,false)+'</div>';
     }
     if(!box.childElementCount)box.innerHTML=advanced?'<div class="nothing">Unlock a style to meet its floating companion. <button data-filter="all">See styles</button></div>':sell?'<div class="nothing">Nothing to sell here yet. <button data-mode="shop">Visit Kitty Café</button></div>':'<div class="nothing">Your collection will appear here. <button data-filter="all">Browse items</button></div>';
     if(focused)box.querySelector('[data-look="'+focused+'"] '+(before.dataset.on==='2'?'.alt':'.item'))?.focus({preventScroll:true});
@@ -265,7 +323,7 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
     $('kittySavings').hidden=!!off;
     if(off)return;
     const goal=goalFor(c),select=$('kittyGoal');
-    const available=all.filter(l=>!owned(c,l.id)&&!l.souvenir&&(!l.requires||owned(c,l.requires))).sort((a,b)=>a.pts-b.pts);
+    const available=all.filter(l=>l.pts>0&&!owned(c,l.id)&&!l.souvenir&&(!l.requires||owned(c,l.requires))).sort((a,b)=>a.pts-b.pts);
     select.replaceChildren(new Option(goal?'Stop saving':'Pick something to save for…',''),
       ...available.map(l=>new Option(l.name+' · '+money(l.pts),l.id)));
     select.value=goal?.id||'';
@@ -291,7 +349,8 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
       $(id).hidden=!!state.off;
     }
     $('dock').hidden=$('cafeGo').hidden=!!state.off;
-    const away=wearing(state.c).japan;
+    const outfit=wearing(state.c),away=outfit.japan||outfit.australia;
+    drawChristmas(state);
     if(passport.open)showPassport(state.c);
     const completed=Collection.sights.filter(id=>owned(state.c,id)).length;
     $('stampCount').hidden=!owned(state.c,'japan');
@@ -352,6 +411,9 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
       const piece=editor.querySelector('[data-piece="'+b.dataset.position+'"]');
       if(piece){selectPiece(piece);piece.focus({preventScroll:true})}
       return;
+    }
+    if((get||wear)==='australia'){
+      $('upOv').querySelector('[data-close]').click();openCalendar();return;
     }
     if(get){ask(byId(get));return}
     if(sell){

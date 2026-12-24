@@ -105,3 +105,7 @@ Open Kitty Passport below the bedroom. Existing Japan tickets receive a dated st
 Choose a target in the Kitty Savings Jar. This tracks the existing kitty balance without reserving points. The purchase screen shows how much would remain after buying something else. Buying the goal clears it.
 
 The Paw Shop returns 75% of the item price. About one in five items gets a gold star and a 120% offer on its first sale. The item and original purchase day determine the offer so checking again, changing outfits and refreshing never reroll it. Repurchased items always get the regular rate. Earlier sales keep their original payouts. Undo cancels a transaction in full.
+
+## Christmas in Australia
+
+Select Christmas in Australia below the bedroom, in the passport or under Travel. Sydney beach is free all year. The first visit stamps the passport. Tap Home to return. December 1–25 each unlock one Advent door according to the device’s local calendar. Missed doors remain available through December 31. Each pays 10 kitty points, or 20 on days 5, 10, 15 and 20. Christmas Day gives 50 and unlocks the permanent Christmas koala in Collectibles. Each year has its own doors. Real reward points are unchanged.

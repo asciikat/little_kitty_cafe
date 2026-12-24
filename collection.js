@@ -61,6 +61,12 @@ window.Collection = (() => {
   }
   all.push({id:'japan',slot:'trip',name:'Japan holiday',pts:3200,permanent:true,
     description:'A permanent return ticket. Visit Mount Fuji, watch the train and tap kitty for fireworks. Switch back home anytime.'});
+  all.push({id:'australia',slot:'trip',name:'Christmas in Australia',pts:0,permanent:true});
+  all.push({id:'buddykoala',slot:'buddy',name:'Christmas koala',pts:0,permanent:true,souvenir:true});
+  const adventTotal=c=>Object.entries(c||{}).reduce((sum,[key,value])=>{
+    const door=/^advent[0-9]{4}_(\d+)$/.exec(key);
+    return door&&value?.got&&+door[1]>=1&&+door[1]<=25?sum+Christmas.reward(+door[1]):sum;
+  },0);
   const sights=['jpLights','jpFireworks','jpDance'];
   all.push({id:'buddysakura',slot:'buddy',name:'Sakura charm',pts:0,permanent:true,souvenir:true});
   const lookup=new Map(all.map(l=>[l.id,l]));
@@ -106,6 +112,14 @@ window.Collection = (() => {
   function change(c,{look,on,get,t,x,y,outfit,sell,target},earned) {
     const old=c?.[look]||{};
     const m=Math.max(Math.min(Date.now(),+t||Date.now()),(old.m||0)+1);
+    if(typeof look==='string'&&look.startsWith('advent')){
+      const {year,available}=Christmas.season();
+      const day=Number(look.split('_')[1]);
+      if(old.got||!Number.isInteger(day)||day<1||day>available||look!==`advent${year}_${day}`)return null;
+      const next={...c,[look]:{got:m,m}};
+      if(day===25&&!owned(next,'buddykoala'))next.buddykoala={got:m,m,on:0};
+      return next;
+    }
     if(look==='savings'){
       const item=byId(target);
       if(target!==''&&(!item||item.souvenir||owned(c,target)||(item.requires&&!owned(c,item.requires))))return null;
@@ -134,7 +148,7 @@ window.Collection = (() => {
       return {...c,[look]:{got:0,on:0,m,used:(old.used||0)+l.pts-resale(l,c)}};
     }
     if(l.requires&&!owned(c,l.requires))return null;
-    if(!old.got && (!get || earned-spent(c)<l.pts))return null;
+    if(!old.got && (!get || (l.pts>0&&earned-spent(c)<l.pts)))return null;
     const n=Math.max(0,Math.min(l.options?2:1,Math.round(+on||0)));
     const pos=l.slot==='room'&&Number.isFinite(x)&&Number.isFinite(y)?position(look,x,y):{};
     if(old.got && (wearing(c)[look]||0)===n && (old.on||0)===n &&
@@ -154,5 +168,5 @@ window.Collection = (() => {
     }
     return next;
   }
-  return {sights,styles,all,byId,clothes,isClothes,resale,spent,wearing,change,owned,position};
+  return {adventTotal,sights,styles,all,byId,clothes,isClothes,resale,spent,wearing,change,owned,position};
 })();
