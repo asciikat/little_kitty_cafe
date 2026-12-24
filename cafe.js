@@ -1,5 +1,5 @@
 // All UI-only choices (the shop tab, previews and animation frames) stay off the ledger.
-window.mountCafe=function({kid,read,apply,giveBack,dialog,pop,toast,celebrate}) {
+window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
   const $=id=>document.getElementById(id);
   const {byId,all,clothes,isClothes,wearing,owned,position}=Collection;
   const money=n=>Math.max(n,0).toLocaleString('en-US');
@@ -129,6 +129,7 @@ window.mountCafe=function({kid,read,apply,giveBack,dialog,pop,toast,celebrate}) 
     entry?.focus({preventScroll:true});
     $('mirror').innerHTML=$('ups').innerHTML='';
   });
+  $('pawGo').onclick=()=>start('sell');
   $('roomGo').onclick=()=>start('room');
   $('cafeGo').onclick=()=>start('closet');
   $('shopGo').onclick=$('cafeKp').onclick=()=>start('shop');
@@ -143,9 +144,11 @@ window.mountCafe=function({kid,read,apply,giveBack,dialog,pop,toast,celebrate}) 
     const extra=have&&l.options?`<button class="alt" data-wear="${id}" data-on="2" aria-pressed="${on===2}">${l.options[1]}</button>`:'';
     const rearrange=on&&l.slot==='room'&&filter==='owned'&&id!=='blanket'?
       `<button class="alt" data-position="${id}">Move</button>`:'';
-    const back=have&&!kid&&filter==='owned'?`<button class="return" data-back="${id}">Return · ${money(l.pts)}</button>`:'';
+    if(mode==='sell')return `<div class="tile" data-look="${id}">
+      <button class="item" data-sell="${id}"><i class="sample">${productIcon(l)}</i>
+      <span class="itemName">${l.name}</span><span class="tagline">Sell · +${money(Collection.resale(l))} ${icon('bow')}</span></button></div>`;
     return `<div class="tile ${on?'selected':''} ${!have&&left<l.pts?'costly':''}" data-look="${id}">
-      <button class="item" ${attrs}>${card}</button>${extra}${rearrange}${back}</div>`;
+      <button class="item" ${attrs}>${card}</button>${extra}${rearrange}</div>`;
   }
 
   function looks(c) {
@@ -160,30 +163,33 @@ window.mountCafe=function({kid,read,apply,giveBack,dialog,pop,toast,celebrate}) 
     }).join('');
   }
   function renderEditor({c,left}){
-    const w=wearing(c),closet=mode==='closet',shop=mode==='shop',homes=mode==='home';
+    const w=wearing(c),closet=mode==='closet',shop=mode==='shop',homes=mode==='home',sell=mode==='sell';
     if(move&&!w[move.id])move=null;
-    const cats=[['shop','Café shop'],['closet','Dress up'],['room','Decorate'],['home','Houses']];
+    const cats=[['shop','Café shop'],['closet','Dress up'],['room','Decorate'],['home','Houses'],['sell','Sell']];
     $('categories').innerHTML=cats.map(([id,label])=>`<button data-mode="${id}" aria-pressed="${mode===id}">${label}</button>`).join('');
-    $('studio').classList.toggle('closet',closet);
-    $('upT').textContent={shop:'Kitty Café',closet:'Kitty closet',room:'My bedroom',home:'House upgrades'}[mode];
+    $('studio').classList.toggle('closet',closet||sell);
+    $('upT').textContent={shop:'Kitty Café',closet:'Kitty closet',room:'My bedroom',home:'House upgrades',sell:'Second Hand Paw Shop'}[mode];
     const mirror=$('mirror');
-    mirror.className=closet?'runway':'world editing';
-    if(closet){
+    mirror.className=closet||sell?'runway':'world editing';
+    if(closet||sell){
       mirror.innerHTML=`<div class="backdrop">${GardenArt('closet')}</div><div class="platform"></div><div id="stage">${KittyArt.cat(w,'')}</div>`;
     }else if(!drag)mirror.innerHTML=world(c,true);
+    if(sell)mirror.insertAdjacentHTML('beforeend','<div class="awning"></div><div class="counter">🐾 Half back in kitty points 🐾</div>');
     const buttons=$('editActions');
-    if(closet){
+    if(sell)buttons.innerHTML='<span>Tap an item to see the offer before you sell.</span>';
+    else if(closet){
       const empty=!clothes.some(l=>w[l.id]);
       buttons.innerHTML=`<button id="clearLook" ${empty?'disabled':''}>Take all off</button><button id="saveLook" ${empty?'disabled':''}>Save look</button>`;
     }else buttons.innerHTML=move?moveButtons():`<span>${homes?'Choose a home. Your furniture comes too.':(all.some(l=>l.slot==='room'&&w[l.id]&&l.id!=='blanket')?'Drag a decoration or tap an item below.':'Tap any item to try it in your bedroom.')}</span>`;
-    const filters=closet?[['all','All'],['wear','Wear'],['hold','Hold'],['owned','My things'],['saved','Looks']]:
+    const filters=sell?[['all','All'],['wear','Wear'],['hold','Hold'],['room','Room'],['home','Houses']]:closet?[['all','All'],['wear','Wear'],['hold','Hold'],['owned','My things'],['saved','Looks']]:
       shop?[['all','All'],['room','Room'],['wear','Wear'],['hold','Hold'],['owned','My things']]:
       homes?[['all','Homes'],['owned','My things']]:[['all','Room shop'],['owned','My things']];
     $('filters').innerHTML=filters.map(([id,label])=>filterButton(id,label,filter)).join('');
-    let list=all.filter(l=>closet?isClothes(l):shop?l.slot!=='home':l.slot===mode);
+    let list=all.filter(l=>sell?owned(c,l.id):closet?isClothes(l):shop?l.slot!=='home':l.slot===mode);
     if(shop)list=[...list.filter(l=>l.slot==='room'),...list.filter(isClothes)];
     if(filter==='wear')list=list.filter(l=>isClothes(l)&&l.slot!=='hand');
     if(filter==='hold')list=list.filter(l=>l.slot==='hand');
+    if(filter==='home')list=list.filter(l=>l.slot==='home');
     if(filter==='room')list=list.filter(l=>l.slot==='room');
     if(filter==='owned')list=list.filter(l=>owned(c,l.id));
     const box=$('ups');
@@ -191,9 +197,9 @@ window.mountCafe=function({kid,read,apply,giveBack,dialog,pop,toast,celebrate}) 
     const focused=box.contains(before)?before.closest('[data-look]')?.dataset.look:null;
     const base=homes?`<div class="tile ${w.studio||w.castle?'':'selected'}"><button class="item" data-starter><i class="sample">${icon('house')}</i><span class="itemName">First room</span><span class="tagline">Free</span></button></div>`:'';
     box.innerHTML=filter==='saved'?looks(c):base+list.map(l=>tile(l,c,w,left)).join('');
-    if(!box.childElementCount)box.innerHTML='<div class="nothing">Your collection will appear here. <button data-filter="all">Browse items</button></div>';
+    if(!box.childElementCount)box.innerHTML=sell?'<div class="nothing">Nothing to sell here yet. <button data-mode="shop">Visit Kitty Café</button></div>':'<div class="nothing">Your collection will appear here. <button data-filter="all">Browse items</button></div>';
     if(focused)box.querySelector('[data-look="'+focused+'"] '+(before.dataset.on==='2'?'.alt':'.item'))?.focus({preventScroll:true});
-    $('tip').textContent=filter==='saved'?'Save an outfit, then tap it to wear it again.':
+    $('tip').textContent=sell?'Selling removes the item from My things. Your paw points stay safe.':filter==='saved'?'Save an outfit, then tap it to wear it again.':
       filter==='owned'?'Tap a checked item to take it off. It stays in My things.':
       (kid?'Every point you earn':'Every point she earns')+' is also a kitty point. Paw points stay safe for prizes.';
   }
@@ -246,7 +252,7 @@ window.mountCafe=function({kid,read,apply,giveBack,dialog,pop,toast,celebrate}) 
   $('upOv').addEventListener('click',async e=>{
     const b=e.target.closest('button');
     if(!b||b.disabled)return;
-    const {mode:tab,filter:f,get,wear,on,save,apply:load,back,step}=b.dataset;
+    const {mode:tab,filter:f,get,wear,on,save,apply:load,sell,step}=b.dataset;
     const {c}=read(),w=wearing(c);
     if(tab){mode=tab;filter='all';resetView();return}
     if(f){filter=f;resetView();return}
@@ -258,10 +264,14 @@ window.mountCafe=function({kid,read,apply,giveBack,dialog,pop,toast,celebrate}) 
       return;
     }
     if(get){ask(byId(get));return}
-    if(back){
-      const l=byId(back);
-      dialog('🎀','Return '+l.name+'?',`Remove this from My things and get back ${l.pts} kitty points?`,
-        [{t:'Keep it'},{t:'Return',hot:1,fn:()=>{giveBack(back);toast('Returned for '+l.pts+' kitty points.')}}]);
+    if(sell){
+      const l=byId(sell);
+      if(!l||!owned(c,sell))return;
+      const offer=money(Collection.resale(l));
+      dialog('🐾','Sell '+l.name+'?',`You’ll get ${offer} kitty points back. This removes the item from My things. Buying it again costs ${money(l.pts)} kitty points.`,
+        [{t:'Keep it'},{t:'Sell for '+offer,hot:1,fn:async()=>{
+          if(await apply([{look:sell,sell:true}]))toast('Sold! +'+offer+' kitty points');
+        }}]);
       return;
     }
     if(wear){

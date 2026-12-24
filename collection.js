@@ -47,7 +47,9 @@ window.Collection = (() => {
   const clothes=all.filter(isClothes);
   const byId=id=>lookup.get(id);
   const owned=(c,id)=>!!(c && c[id] && c[id].got);
-  const spent=c=>all.reduce((sum,l)=>sum+(owned(c,l.id)?l.pts:0),0);
+  // The unrefunded half stays spent across sales and repeat purchases.
+  const resale=l=>l.pts/2;
+  const spent=c=>all.reduce((sum,l)=>sum+(owned(c,l.id)?l.pts:0)+(c?.[l.id]?.used||0),0);
   const conflicts=(a,b)=>a!==b && (
     (a.slot===b.slot && a.slot!=='room') ||
     (a.slot==='outfit' && ['top','bottom'].includes(b.slot)) ||
@@ -70,7 +72,7 @@ window.Collection = (() => {
     return {x:clamp(x,p.w/2,1080-p.w/2),y:clamp(y,floor?Math.max(382,p.h):p.h,wall?372:500)};
   }
   // Filter out unknown items, invalid adjustments and any attempt to save purchases as a preset.
-  function change(c,{look,on,get,t,x,y,outfit},earned) {
+  function change(c,{look,on,get,t,x,y,outfit,sell},earned) {
     const old=c?.[look]||{};
     const m=Math.max(Math.min(Date.now(),+t||Date.now()),(old.m||0)+1);
     if(typeof look==='string' && /^preset[123]$/.test(look)) {
@@ -83,6 +85,10 @@ window.Collection = (() => {
     }
     const l=byId(look);
     if(!l)return null;
+    if(sell===true){
+      if(!old.got)return null;
+      return {...c,[look]:{got:0,on:0,m,used:(old.used||0)+l.pts-resale(l)}};
+    }
     if(!old.got && (!get || earned-spent(c)<l.pts))return null;
     const n=Math.max(0,Math.min(l.options?2:1,Math.round(+on||0)));
     const pos=l.slot==='room'&&Number.isFinite(x)&&Number.isFinite(y)?position(look,x,y):{};
@@ -98,5 +104,5 @@ window.Collection = (() => {
     next[look]={...old,...pos,got:old.got||m,on:n,m};
     return next;
   }
-  return {all,byId,clothes,isClothes,spent,wearing,change,owned,position};
+  return {all,byId,clothes,isClothes,resale,spent,wearing,change,owned,position};
 })();

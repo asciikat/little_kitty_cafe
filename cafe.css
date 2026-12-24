@@ -199,3 +199,19 @@ body:has(.ov.on),body:has(#parent.on){overflow:hidden}
  #editActions button{padding:4px 6px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.backdrop .petal,button{animation:none;transition:none}}
+
+#pawGo{background:#a9f4db;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px var(--line)}
+#categories button[data-mode=sell]{flex:.75}
+#categories button[data-mode=sell][aria-pressed=false],.item[data-sell] .tagline{background:#a9f4db;color:var(--ink)}
+.item[data-sell] .tagline{border-radius:15px;padding:4px 8px}
+.item[data-sell] .tagline svg{width:20px;height:20px}
+.awning,.counter{position:absolute;left:0;right:0;pointer-events:none}
+.awning{top:0;height:12%;background:repeating-linear-gradient(90deg,#ff91b3 0 10%,#fff5dd 10% 20%);border-bottom:3px solid var(--line);box-shadow:0 5px #65204233}
+.counter{bottom:0;padding:5px;background:#a9f4db;border-top:3px solid var(--line);text-align:center;font:700 clamp(14px,2vw,19px) var(--pop)}
+@media(max-width:420px){#categories button,#filters button{font-size:clamp(11px,3.25vw,14px);padding-inline:4px}}
+@media(max-width:560px){
+ .tools #upT{flex:1 0 100%;text-align:center;font-size:20px}
+ .tools .kitty-money{margin-right:auto}
+ .item[data-sell] .tagline{white-space:nowrap;padding:5px;font-size:13px;gap:3px}
+ .item[data-sell] .tagline svg{display:none}
+}

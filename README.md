@@ -7,7 +7,7 @@ Open `index.html` with its scripts, fonts, styles, icons and manifest in the sam
 - **First purchase** — Log 30 minutes of reading with the default settings and buy the 50-point kitty painting in Decorate. Those 50 paw points stay available for real rewards.
 - **Dress up** — Preview items, select Get it to buy, then tap to wear or remove. An iPad replaces a controller in the paws. A full dress replaces the top and skirt. Save up to three outfits with Save look and choose a slot. Find them again under Looks.
 - **Decorate** — New items appear in a default spot. Drag a decoration and select Place here. You can also select a piece and use the arrow keys. Under My things, choose Move to select a covered item, Reset to put it back in its original place or Put away to store it. The bed is fixed and the blanket fits over it.
-- **Kitty Café** — Browse clothes, toys and furniture. My things shows owned items. An adult can return purchases from there for a full refund. Houses offers a blossom loft and a cloud palace. Switching between these bedroom themes keeps the furnishings and their positions.
+- **Kitty Café** — Browse clothes, toys and furniture. My things shows owned items. Open Second Hand Paw Shop or the Sell tab to sell an owned item for half its price in kitty points. The free starter room stays available. Buying back costs full price. Houses offers a blossom loft and a cloud palace. Switching between these bedroom themes keeps the furnishings and their positions.
 - **Playtime** — Tap the kitten, bed, gift, fish or other interactive items. The play menu also shows which toys unlock more reactions. Switch to the garden to visit the café, or tap the moon to see the bedroom at night.
 - **Progress** — Approved activities give kitty points equal to their full XP, even beyond the weekly cap. Manual bonuses and deductions count too. Previous kitty purchases carry over. A change to an activity record can affect how many points are available.
 
@@ -61,7 +61,7 @@ kitty jar and bar, the treats and what she did, plus:
   ride, shows on your phone as "Not counted yet" until you tap **Count it** in History.
 - **Aim for this** on any treat picks the prize she's saving for (you can still star one too).
 - **A note for you**: a sticker and a short note you write in Settings → Her own view.
-- **Upgrades** for her kitty, which she gets and puts on by herself. Your page can return one if it was a mistake.
+- **Upgrades** for her kitty, which she gets and puts on by herself. The Sell tab offers half the price back in kitty points.
 - **My wish list**, where she adds things she'd love with a picture and why.
 
 No sign-in: the link's long random key is what lets her in, so only share it with her. **Turn off
