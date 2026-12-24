@@ -9,7 +9,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kitty Cafe">
-<link rel="manifest" href="manifest.webmanifest">
+<script>
+if(location.protocol!=='file:'){
+  const manifest=document.createElement('link');
+  manifest.rel='manifest';
+  manifest.href=new URLSearchParams(location.search).has('kid')?'ipad.webmanifest':'manifest.webmanifest';
+  document.head.append(manifest);
+}
+</script>
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
@@ -317,6 +324,13 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
   </section>
   <div class="do">
     <p class="ko" id="kidHello" style="margin:0 0 14px;font-weight:800;font-size:19px"></p>
+    <div class="ko" id="ipadPair" hidden>
+      <p>For a home screen icon, use Share → Add to Home Screen in Safari. Open the icon before pairing.</p>
+      <p>On the grown-up’s phone, open Family settings → Her own view. Use a fresh QR code.</p>
+      <button type="button" class="hot" id="scanPair">Photograph QR code</button>
+      <input type="file" accept="image/*" capture="environment" id="pairPhoto" hidden>
+      <p role="status" id="scanHint">Take a photo of the whole code here. The photo stays on this device.</p>
+    </div>
     <div class="notec ko" id="noteCard" hidden><span class="stk" id="noteStk"></span><div><b>A note for you<span class="newtag" id="noteNew" hidden>New!</span></b><p id="noteTxt"></p><small id="noteWhen"></small></div></div>
     <h2 id="didQ" class="po">What did she do?</h2>
     <div class="acts po" id="acts"></div>
@@ -516,7 +530,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
     <div class="btns"><button class="hot" id="kidMake">Make her link</button><button id="kidRenew" class="hot" hidden>New QR code</button><button id="kidCopy">Copy her link</button><button class="ghost" id="kidOff">Turn off her link</button></div>
     <div id="kidQR" style="width:min(100%,270px);margin:auto;line-height:0" hidden></div>
     <input id="kidLink" readonly aria-label="Her link" hidden>
-    <p class="note" style="margin:0">Scan with the iPad Camera and open in Safari within five minutes. Bookmark the page there. Only the first browser can pair. New QR code keeps her wishes and disconnects the previous browser.</p>
+    <p class="note" style="margin:0">On the iPad, open the <a href="?kid=ipad" target="_blank">Kitty Café home screen page</a> in Safari and add it to the Home Screen. Open the icon, tap Photograph QR code and take a photo within five minutes. A new code disconnects the previous browser and keeps her wishes.</p>
     <div id="kidMore" hidden style="display:grid;gap:12px">
       <h3>Points she adds herself</h3>
       <div class="set"><label>Points a day that count straight away<input id="kCap" type="number" min="0" step="1" inputmode="numeric"></label></div>
@@ -723,7 +737,12 @@ if(localMode)try{
   sessionStorage.removeItem(passKey);
 }catch{}
 const localKid=!!lock&&!unlocked;
-const KID=localMode?(localKid?'local':''):(new URLSearchParams(location.search).get('kid')||'').replace(/[^A-Za-z0-9]/g,'');
+const ipadKey='lkc.pairedView.v1';
+function rememberedView(){
+  try{return localStorage.getItem(ipadKey)||''}catch{return ''}
+}
+let KID=localMode?(localKid?'local':''):(new URLSearchParams(location.search).get('kid')||'').replace(/[^A-Za-z0-9]/g,'');
+if(KID==='ipad')KID=rememberedView()||'ipad';
 if(KID)document.body.classList.add('kid');
 const K={key:'',unsub:null,wishes:[],last:'',t:0,icon:'🧸',v:null,nStk:'🌟',busy:false,noteNew:0};
 const F={cfg:window.LKC_FIREBASE,auth:null,user:null,ref:null,unsub:null,ready:false,t:0,members:[],cafe:null,state:'off'};
@@ -1671,7 +1690,7 @@ function pairingStatus(){
   const left=pair?Math.ceil((pair.issued+300000-Date.now())/1000):0;
   const active=on&&pair&&!pair.paired&&left>0;
   $('kidStatus').textContent=!on?'Make a private link for her iPad.':!pair?'Checking link…':
-    pair.paired?'Paired ✓ Use the bookmark in the original browser.':
+    pair.paired?'Paired ✓ Open the same app or browser next time.':
     left<=0?'Pairing expired. Tap New QR code.':
     'Scan within '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
   $('kidCopy').hidden=!active;
@@ -1709,7 +1728,7 @@ $('nGo').onclick=()=>{const t=$('nText').value.trim();if(!t){toast('Write a litt
 $('nOff').onclick=()=>{S.note=null;save(1);renderKidBox();toast('Note taken down')};
 $('kidMake').onclick=async()=>{
   if(!F.ready)return;$('kidMake').disabled=true;
-  try{const ref=kdb().doc();await ref.set({...kidSummary(),device:null,issued:firebase.firestore.FieldValue.serverTimestamp(),wishes:S.ideas||[],updatedAt:Date.now()});S.kidKey=ref.id;K.last='';save(1);kidWatch();renderKidBox();toast('QR code ready. Scan it with the iPad Camera.')}
+  try{const ref=kdb().doc();await ref.set({...kidSummary(),device:null,issued:firebase.firestore.FieldValue.serverTimestamp(),wishes:S.ideas||[],updatedAt:Date.now()});S.kidKey=ref.id;K.last='';save(1);kidWatch();renderKidBox();$('kidBox').scrollIntoView({block:'start'})}
   catch(e){toast("Couldn't make it: "+((e&&e.code)||'error'))}
   $('kidMake').disabled=false;
 };
@@ -1890,7 +1909,36 @@ async function kidPick(id){
   const pick={id,t:Date.now()};renderKid({...K.v,pick});
   try{await kvEdit(KID,()=>({pick}));toast(`Now saving for ${r.name}!`)}catch(e){toast("Couldn't pick it. Try again.")}
 }
+function showPair(text){
+  $('kidHello').textContent=text;
+  $('ipadPair').hidden=false;
+}
+$('scanPair').onclick=()=>$('pairPhoto').click();
+$('pairPhoto').onchange=async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  e.target.value='';
+  $('scanPair').disabled=true;
+  $('scanHint').textContent='Reading code…';
+  const photo=new Image(),url=URL.createObjectURL(file);
+  try{
+    photo.src=url;
+    await Promise.all([photo.decode(),window.jsQR?null:famLoad('jsQR.min.js')]);
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+    const scale=Math.min(1,1600/Math.max(photo.naturalWidth,photo.naturalHeight));
+    const w=canvas.width=Math.round(photo.naturalWidth*scale),h=canvas.height=Math.round(photo.naturalHeight*scale);
+    ctx.drawImage(photo,0,0,w,h);
+    const code=jsQR(ctx.getImageData(0,0,w,h).data,w,h);
+    const link=new URL(code.data),key=link.searchParams.get('kid');
+    if(link.origin!==location.origin||link.pathname.replace(/index[.]html$/,'')!==location.pathname.replace(/index[.]html$/,'')||!key||!/^[a-zA-Z0-9]{20}$/.test(key))throw Error();
+    $('scanHint').textContent='Opening your café…';
+    location.replace('?kid='+key);
+  }catch{
+    $('scanHint').textContent='Could not read the code. Move closer and keep all four corners in the photo.';
+  }finally{URL.revokeObjectURL(url);$('scanPair').disabled=false}
+};
 async function kidInit(){
+  if(KID==='ipad'){showPair('Pair this iPad once');return}
   $('kidHello').textContent='Opening your kitty cafe…';
   try{
     if(!F.cfg)throw 0;
@@ -1902,18 +1950,38 @@ async function kidInit(){
       $('kidHello').textContent='Open this link on her iPad, away from the grown-up sign-in.';
       return;
     }
-    const user=auth.currentUser||(await auth.signInAnonymously()).user;
-    // The first device claims the private link without reading any family data.
-    await kdb().doc(KID).update({device:user.uid});
+    // Read first. A returning browser never needs the original five-minute window.
+    const previous=rememberedView();
+    const known=auth.currentUser;
+    const canRead=async key=>{
+      if(!known)return false;
+      try{return (await kdb().doc(key).get({source:'server'})).exists}
+      catch(e){if(e.code==='permission-denied')return false;throw e}
+    };
+    if(!await canRead(KID)){
+      const user=known||(await auth.signInAnonymously()).user;
+      try{await kdb().doc(KID).update({device:user.uid})}
+      catch(e){
+        if(e.code!=='permission-denied'||!previous||previous===KID||!await canRead(previous))throw e;
+        KID=previous;
+      }
+    }
     K.key=KID;
     kdb().doc(KID).onSnapshot(x=>{
-      if(!x.exists){$('kidHello').textContent='This link is turned off. Ask a grown-up for a new one.';['wishBand','aim','kSelf','noteCard','wkm'].forEach(i=>$(i).hidden=true);return}
+      if(!x.exists){showPair('This link is turned off. Ask a grown-up for a new one.');['wishBand','aim','kSelf','noteCard','wkm'].forEach(i=>$(i).hidden=true);return}
+      if(!x.metadata.fromCache){
+        try{localStorage.setItem(ipadKey,KID)}catch{}
+      }
       renderKid(x.data());
     },err=>{
-      if(err.code==='permission-denied')location.reload();
+      if(err.code==='permission-denied'&&K.v)location.reload();
+      else if(err.code==='permission-denied')showPair('Access ended. Ask a grown-up to reconnect this iPad.');
       else $('kidHello').textContent='Check your connection and try again.';
     });
-  }catch(e){$('kidHello').textContent=e?.code==='permission-denied'?'Could not pair. Ask a grown-up to tap New QR code under Her own view, then scan with the iPad Camera.':'Check your connection and try opening the link again.'}
+  }catch(e){
+    if(e?.code==='permission-denied')showPair('Could not pair. Check for a fresh code on the grown-up’s phone.');
+    else $('kidHello').textContent='Check your connection and try opening the link again.';
+  }
 }
 $('wishKind').onchange=()=>{
   const gift=$('wishKind').value==='gift';

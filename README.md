@@ -67,7 +67,7 @@ kitty jar and bar, the treats and what she did, plus:
 - **Upgrades** for her kitty, which she gets and puts on by herself. The Sell tab offers 75% of the price back in kitty points.
 - **My wish list**, where she adds things she'd love with a picture and why.
 
-Open the private link in Safari within five minutes. Firebase anonymously pairs the first browser to use it. Bookmark the link in that browser. Clearing storage, moving to another browser or opening in a standalone home screen app may require a new link. **Turn off her link** deletes that view including its wishes. New purchases are processed when a grown-up has the shared cafe open.
+For an iPad, open `?kid=ipad` in Safari, add it to the Home Screen and launch the icon before pairing. Tap **Photograph QR code** in the app and photograph the fresh code on the adult phone within five minutes. Returning visits use the stored view ID and Firebase sign-in. Safari and the installed app may have separate storage. If storage is cleared, choose **New QR code** to transfer access and preserve wishes. **Turn off her link** deletes that view including its wishes. New purchases are processed when a grown-up has the shared cafe open.
 
 Her wishes show on your page under her wish list: **Put in shop** (you set the price, and it
 becomes a reward), **Seen ♡**, or ✕ to remove. She sees each wish's status.
