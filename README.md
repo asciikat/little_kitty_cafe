@@ -95,3 +95,7 @@ On the local site, tap **Edit quests** beside Daily Kitty Quests in the grown-up
 Select Kitty upgrades & travel below the bedroom or inside Café shop. Preview a style and buy it once. Select it again to switch back to the tabby. Styles leave the wardrobe, saved outfits and house intact. Each style includes a floating collectible. Mix them in Collectibles, sell them for half their individual value, or buy them back there. Styles and tickets stay unlocked.
 
 Travel opens the Japan postcard. A single 3,200 kitty point ticket covers unlimited visits. Tap the cat for fireworks, switch day and night, and use Home to return to the bedroom. The eight styles and Japan together cost 12,950 kitty points. No paw points are spent.
+
+## Kitty Passport
+
+Open Kitty Passport below the bedroom. Existing Japan tickets receive a dated stamp automatically. While in Japan, switch day or night, tap kitty for fireworks and choose Dance under Playtime. Finish all three in any order to unlock a permanent Sakura charm in Kitty upgrades & travel → Collectibles. The passport offers free return trips after the first ticket.

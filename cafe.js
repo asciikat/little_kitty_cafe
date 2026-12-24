@@ -84,6 +84,39 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
       $('scene').innerHTML=world(read().c,false);
     },3200);
   }
+  const passport=$('passport');
+  const sightHints=['Switch day or night with the sun or moon.','Tap kitty to launch fireworks.','Open Playtime and choose Dance.'];
+  function showPassport(c){
+    const stamped=owned(c,'japan'),away=!!wearing(c).japan;
+    const count=Collection.sights.filter(id=>owned(c,id)).length;
+    const date=stamped?new Date(c.japan.got).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'Awaiting travel';
+    $('passportPage').innerHTML=`
+      <div class="passArt">${Adventures.japan(false,false)}
+        <div class="visa ${stamped?'stamped':''}">🐾 JAPAN<small>${date}</small></div>
+      </div>
+      <h3>Mount Fuji · Japan</h3>
+      <p>${stamped?'Unlimited return trips · '+count+' of 3 complete':'Your first trip stamps this page. One ticket covers every visit.'}</p>
+      <ul>${Collection.sights.map((id,i)=>`<li><span>${owned(c,id)?'✅':'○'}</span> ${sightHints[i]}</li>`).join('')}</ul>
+      <div class="prize">${Adventures.icon(byId('buddysakura'))}<div><b>Sakura charm</b><br>${count===3?'Yours forever! Wear it in Collectibles.':'Complete all three in Japan to unlock it.'}</div></div>`;
+    $('flightGo').textContent=!stamped?'View ticket · '+money(byId('japan').pts)+' kitty points':away?'Explore Japan':'Return to Japan · Free';
+  }
+  $('passportGo').onclick=()=>{showPassport(read().c);passport.showModal()};
+  $('passportClose').onclick=()=>passport.close();
+  $('flightGo').onclick=async()=>{
+    const {c}=read();
+    passport.close();
+    if(!owned(c,'japan')){start('advanced');filter='trip';resetView();return}
+    if(!wearing(c).japan)await apply([{look:'japan',on:1}]);
+    $('scene').scrollIntoView({block:'center'});
+  };
+  async function discover(look){
+    const {c}=read();
+    if(!wearing(c).japan||owned(c,look))return;
+    if(!await apply([{look}]))return;
+    const count=Collection.sights.filter(id=>owned(c,id)||id===look).length;
+    if(count===3){celebrate();toast('🌸 Sakura charm unlocked! Find it in Collectibles.')}
+    else toast('Japan · '+count+' of 3 passport challenges complete!');
+  }
   function switchLight(){
     night=!night;
     try{localStorage.setItem('lkc.night',String(night))}catch{}
@@ -93,13 +126,14 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
     const p=e.target.closest('button');
     if(!p)return;
     const id=p.dataset.piece;
+    if(p.id==='kit')discover('jpFireworks');
     if(id==='lamp'||id==='lights')switchLight();
     else react(({bed:'sleep',blanket:'sleep',pillow:'sleep',gift:'gift',fish:'fish',desk:'game',plush:'dance'})[id]);
   };
   $('outside').onclick=()=>{
     if(wearing(read().c).japan){garden=false;apply([{look:'japan',on:0}]);return}
     garden=!garden;render()};
-  $('timeOfDay').onclick=switchLight;
+  $('timeOfDay').onclick=()=>{switchLight();discover('jpLights')};
   $('playGo').onclick=()=>{
     $('games').hidden=!$('games').hidden;
     $('playGo').setAttribute('aria-expanded',String(!$('games').hidden));
@@ -111,7 +145,7 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
     if(el.dataset.find){
       const id=el.dataset.find;
       start(isClothes(byId(id))?'closet':'room',id);
-    }else react(el.dataset.play);
+    }else{if(el.dataset.play==='dance')discover('jpDance');react(el.dataset.play)}
   };
   function start(which,id){
     if(read().off)return;
@@ -194,7 +228,7 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
       shop?[['all','All'],['room','Room'],['wear','Wear'],['hold','Hold'],['owned','My things']]:
       homes?[['all','Homes'],['owned','My things']]:[['all','Room shop'],['owned','My things']];
     $('filters').innerHTML=filters.map(([id,label])=>filterButton(id,label,filter)).join('');
-    let list=all.filter(l=>advanced?l.slot===(filter==='all'?'style':filter)&&(!l.requires||owned(c,l.requires)):sell?!l.permanent&&owned(c,l.id):advancedItem(l)?false:closet?isClothes(l):shop?l.slot!=='home':l.slot===mode);
+    let list=all.filter(l=>advanced?(!l.souvenir||owned(c,l.id))&&l.slot===(filter==='all'?'style':filter)&&(!l.requires||owned(c,l.requires)):sell?!l.permanent&&owned(c,l.id):advancedItem(l)?false:closet?isClothes(l):shop?l.slot!=='home':l.slot===mode);
     if(shop)list=[...list.filter(l=>l.slot==='room'),...list.filter(isClothes)];
     if(filter==='wear')list=list.filter(l=>isClothes(l)&&l.slot!=='hand');
     if(filter==='hold')list=list.filter(l=>l.slot==='hand');
@@ -224,6 +258,9 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
     }
     $('dock').hidden=$('cafeGo').hidden=!!state.off;
     const away=wearing(state.c).japan;
+    if(passport.open)showPassport(state.c);
+    const completed=Collection.sights.filter(id=>owned(state.c,id)).length;
+    $('passportGo').textContent='📕 Kitty Passport'+(owned(state.c,'japan')?' · '+completed+'/3':'');
     $('outside').innerHTML=away?icon('house')+'Home':icon(garden?'house':'flower')+(garden?'Bedroom':'Garden');
     $('timeOfDay').hidden=garden&&!away;
     $('timeOfDay').innerHTML=icon(night?'sun':'moon');

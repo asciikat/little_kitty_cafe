@@ -250,3 +250,22 @@ body:has(.ov.on),body:has(#parent.on){overflow:hidden}
 @keyframes board-pop{0%,80%,100%{transform:translateY(27px)}40%{transform:translateY(-22px) rotate(-20deg) scaleY(-1)}}
 @keyframes star-spin{0%,55%{transform:rotate(0)}80%{transform:translateY(-21px) rotate(360deg)}100%{transform:rotate(360deg)}}
 @keyframes fire-pop{50%{transform:translateY(-13px) scale(.87,1.22) rotate(8deg)}}
+
+#passportGo{background:#fff0bd;color:#522343}
+#passport{color:#49223e;background:#fff8e9;border:5px solid #793056;border-radius:24px;width:min(440px,94vw);padding:16px;max-height:92dvh;overflow:auto}
+#passport::backdrop{background:#391036bf}
+#passport header,#passport .prize{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#passport h2{font:700 25px var(--pop)}
+#passport h3{margin:14px 0 3px;font:700 22px var(--pop)}
+#passport p,#passport ul{margin:6px 0 10px;font-size:16px}
+#passport ul{list-style:none;padding:10px 0;border-block:2px dashed #daafac}
+#passport li{font-weight:700;padding:4px 0;display:flex;gap:8px}
+#passport li span{width:22px;flex:none;text-align:center}
+#passport .passArt{position:relative;border-radius:14px;overflow:hidden;margin-top:15px}
+#passport .passArt svg{display:block;width:100%}
+#passport .visa{position:absolute;right:6%;bottom:9%;transform:rotate(-10deg);background:#fff9ebee;border:4px double currentColor;border-radius:12px;padding:6px 10px;color:#725a66;text-align:center;font:700 19px var(--pop)}
+#passport .stamped{color:#b01e53}
+#passport small{display:block;font-size:14px}
+#passport .prize{font-size:15px;justify-content:flex-start}
+#passport .prize svg{width:58px;flex:none}
+#flightGo{margin-top:14px;width:100%}

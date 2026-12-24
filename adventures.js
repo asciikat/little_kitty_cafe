@@ -6,6 +6,7 @@ window.Adventures=(()=>{
  const star=(c='#ffdf52')=>path('M0-39 12-14 39-10 19 10 24 38 0 24-24 38-19 10-39-10-12-14Z',c);
  const eyes=circle(-8,0,3,'#39213d')+circle(8,0,3,'#39213d')+path('M-4 5 Q0 12 4 5','none',2);
  const gems={
+  sakura:repeat(5,i=>`<g transform="rotate(${72*i})">${path('M0 5Q-34-19-11-41L0-34 11-41Q34-19 0 5','#ff96c8',3)}</g>`)+circle(0,0,16,'#ffed94',3)+eyes,
   derpy:path('M-37-5Q-27-38-5-25Q17-39 29-16C60 12 23 39 4 30Q-47 41-37-5','#fff')+circle(0,0,20,'#ffbd33',3)+eyes,
   skater:`<g transform="rotate(-22)">${circle(-22,13,9,'#ff8aba',4)+circle(22,13,9,'#ff8aba',4)+path('M-46-13Q-34-4-27-6H27Q36-4 46-13Q47 7 28 8H-28Q-47 7-46-13','#82f3cb')}</g>`,
   surf:star('#ff986c')+eyes,

@@ -61,6 +61,8 @@ window.Collection = (() => {
   }
   all.push({id:'japan',slot:'trip',name:'Japan holiday',pts:3200,permanent:true,
     description:'A permanent return ticket. Visit Mount Fuji, watch the train and tap kitty for fireworks. Switch back home anytime.'});
+  const sights=['jpLights','jpFireworks','jpDance'];
+  all.push({id:'buddysakura',slot:'buddy',name:'Sakura charm',pts:0,permanent:true,souvenir:true});
   const lookup=new Map(all.map(l=>[l.id,l]));
   const isClothes=l=>!['room','home','style','buddy','trip'].includes(l.slot);
   const clothes=all.filter(isClothes);
@@ -102,7 +104,15 @@ window.Collection = (() => {
       }
       return {...c,[look]:{m,outfit:items}};
     }
+    if(sights.includes(look)){
+      if(!wearing(c).japan||old.got)return null;
+      const next={...c,[look]:{got:m,m}};
+      if(sights.every(id=>owned(next,id))&&!owned(next,'buddysakura'))
+        next.buddysakura={got:m,m,on:0};
+      return next;
+    }
     const l=byId(look);
+    if(l?.souvenir&&!old.got)return null;
     if(!l)return null;
     if(sell===true){
       if(!old.got||l.permanent)return null;
@@ -128,5 +138,5 @@ window.Collection = (() => {
     }
     return next;
   }
-  return {styles,all,byId,clothes,isClothes,resale,spent,wearing,change,owned,position};
+  return {sights,styles,all,byId,clothes,isClothes,resale,spent,wearing,change,owned,position};
 })();
