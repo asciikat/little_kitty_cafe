@@ -99,11 +99,11 @@
 #giftPanel .totals{margin-top:14px;padding:8px 0}
 }
 #giftPanel #giftEditor{padding-top:25px}
-#giftPanel #giftRows label{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:12px 0;font-weight:800;overflow-wrap:anywhere}
+:is(#giftPanel,#splitDialog) #giftRows label{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:12px 0;font-weight:800;overflow-wrap:anywhere}
 #giftRows input{max-width:32%;font-size:18px;text-align:center}
 #giftRows small{display:block;font-weight:500;color:#71536a}
-#giftPanel #giftRemaining{position:sticky;top:0;background:#dcf9ee;color:#185745;font-weight:800;padding:12px;border-radius:12px;text-align:center;margin:12px 0;z-index:1}
-#giftPanel #giftRemaining.error,#giftPanel #giftProblem,#giftPanel #giftConnection{color:#a81045;background:#fff1f7}
+:is(#giftPanel,#splitDialog) #giftRemaining{position:sticky;top:0;background:#dcf9ee;color:#185745;font-weight:800;padding:12px;border-radius:12px;text-align:center;margin:12px 0;z-index:1}
+:is(#giftPanel,#splitDialog) #giftRemaining.error,#giftPanel #giftProblem,#giftPanel #giftConnection{color:#a81045;background:#fff1f7}
 #giftPanel #giftConnection{padding:10px;border-radius:12px}
 #giftPanel #giftCancel{width:100%;margin:14px 0}
 #giftPanel #giftTitle{font-size:clamp(27px,8vw,36px)}
@@ -115,3 +115,9 @@
 #giftPanel .choice[aria-pressed=false]{box-shadow:none}
 #giftPanel .hero .giftCat{display:block}
 #giftRows summary{cursor:pointer;padding:14px 0;font-weight:800}
+#splitDialog{width:min(92vw,440px);max-height:85vh;border:3px solid var(--ink);border-radius:24px;background:#fffafd;color:var(--ink);padding:20px;overscroll-behavior:contain}
+#splitDialog::backdrop{background:#42133288}
+#splitDialog h2{margin:0;font:800 24px var(--pop)}
+#splitDialog button,#kidSplit{width:100%;margin-top:10px;min-height:48px}
+#splitDialog button:disabled{opacity:.5}
+#splitStatus:not(:empty){display:block;margin-top:10px}

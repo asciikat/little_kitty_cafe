@@ -5,7 +5,7 @@ function mountGifts({read,award,reverse,allocate,close,fmt}){
   const panel=el('Panel'),parent=document.getElementById('parent');
   const types=[...panel.querySelectorAll('[data-to]')],amounts=[...panel.querySelectorAll('[data-n]')];
   el('Face').innerHTML=KittyArt.portrait();
-  let to='',pick='',receipt=null,editing=false,original='',lockedUntil=0;
+  let to='',pick='',receipt=null,editing=false,lockedUntil=0;
   const amount=()=>{
     const n=pick==='other'?el('Custom').value.trim():pick;
     return /^[1-9][0-9]{0,5}$/.test(n)?Number(n):0;
@@ -90,15 +90,35 @@ function mountGifts({read,award,reverse,allocate,close,fmt}){
     if(error){el('Problem').textContent=error;return}
     clear();report('Gift undone.');
   };
-  // These are replacement totals, so the same split saved twice is harmless.
-  const signature=rows=>JSON.stringify(rows.map(r=>[r.id,r.cost,r.saved||0]));
+  const {start,checkSplit}=mountSplit({read,fmt});
   function startSplit(){
-    const {rows,available,primaryCount}=read();
+    const {available}=read();
     if(!available)return;
     clear();editing=true;
     el('Heading').textContent='Split paw points';
     el('Sheet').hidden=el('Split').hidden=true;
     el('Editor').hidden=false;
+    start();
+    preview();
+  }
+  el('Split').onclick=startSplit;
+  el('Cancel').onclick=clear;
+  el('Save').onclick=()=>{
+    if(!editing)return;
+    const values=checkSplit();
+    if(values&&allocate(values)){clear();report('Split saved. Your point totals stayed the same.')}
+  };
+  return {open,preview};
+}
+
+// Kids and grown-ups share the same form and limits, with separate save handlers.
+function mountSplit({read,fmt}){
+  const el=id=>document.getElementById('gift'+id);
+  let original='';
+  // These are replacement totals, so the same split saved twice is harmless.
+  const signature=rows=>JSON.stringify(rows.map(r=>[r.id,r.cost,r.saved||0]));
+  function start(){
+    const {rows,primaryCount}=read();
     original=signature(rows);
     const fields=rows.map(r=>{
       const line=document.createElement('label'),title=document.createElement('span');
@@ -118,7 +138,7 @@ function mountGifts({read,award,reverse,allocate,close,fmt}){
       fields.push(more);
     }
     el('Rows').replaceChildren(...fields);
-    preview();
+    checkSplit();
   }
   function checkSplit(){
     const {rows,paw,available}=read();
@@ -137,13 +157,6 @@ function mountGifts({read,award,reverse,allocate,close,fmt}){
     el('Save').disabled=!available||!!error||!rows.length;
     return el('Save').disabled?null:values;
   }
-  el('Split').onclick=startSplit;
   el('Rows').oninput=checkSplit;
-  el('Cancel').onclick=clear;
-  el('Save').onclick=()=>{
-    if(!editing)return;
-    const values=checkSplit();
-    if(values&&allocate(values)){clear();report('Split saved. Your point totals stayed the same.')}
-  };
-  return {open,preview};
+  return {start,checkSplit};
 }

@@ -156,6 +156,23 @@ async function family(){
     await dad.click('#tUndo');
     assert.match(await dad.innerText('#pawPots'),/10 saved/);
     await kid.waitForFunction(()=>document.querySelector('#bal').textContent.trim()==='1,005',null,{timeout:8000});
+    if(await kid.isVisible('#yayGo'))await kid.click('#yayGo');
+    kid.setDefaultTimeout(9000);
+    await kid.click('#kidSplit');
+    await kid.fill('[data-reward=rb10]','300');
+    await kid.fill('[data-reward=ipad400]','706');
+    assert.ok(await kid.isDisabled('#giftSave'));
+    await kid.fill('[data-reward=ipad400]','30');
+    assert.ok(!await kid.isVisible('#giftConfirm'));
+    await kid.click('#giftSave');
+    for(const p of [dad,mum,kid]){
+      await p.waitForFunction(()=>document.querySelector('#pawPots').textContent.includes('300 saved'),null,{timeout:9000});
+      assert.match(await p.innerText('#pawPots'),/30 saved/);
+    }
+    await kid.reload();
+    await kid.waitForSelector('#kidSplit');
+    assert.match(await kid.innerText('#pawPots'),/300 saved/);
+    assert.equal(await kid.innerText('#bal'),'1,005');
     console.log('Shared balances and independent Undo passed');
   }finally{await done()}
 }

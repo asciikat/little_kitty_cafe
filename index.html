@@ -214,7 +214,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 </style>
 <link rel="stylesheet" href="kitty.css">
 <link rel="stylesheet" href="cafe.css">
-<link rel="stylesheet" href="gifts.css">
+<link rel="stylesheet" href="gifts.css?v=2">
 <style>
 .tools{flex-wrap:wrap}
 #undoCafe{padding:5px 9px;font-size:15px;min-height:34px}
@@ -355,6 +355,8 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
       <p class="muted" id="aimMsg" style="margin:6px 0 0;font-weight:800"></p>
       <p id="upNext" hidden></p>
       <div id="pawPots" hidden></div>
+      <button id="kidSplit" hidden>🐾 Split my paw points</button>
+      <small id="splitStatus" role="status"></small>
       <button class="ghost" id="aimPick" hidden>Choose a prize</button>
     </div>
   </div>
@@ -389,6 +391,9 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 </div></section>
 </main>
 
+<dialog id="splitDialog" aria-labelledby="splitTitle">
+  <h2 id="splitTitle">🐾 Split my paw points</h2>
+</dialog>
 <dialog id="advent" aria-labelledby="adventTitle">
   <header><h2 id="adventTitle">Christmas in Australia</h2><button id="adventDone">Done</button></header>
   <div id="ozPreview"></div>
@@ -711,7 +716,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 <script src="christmas.js"></script>
 <script src="adventures.js"></script>
 <script src="kitty.js"></script>
-<script src="gifts.js"></script>
+<script src="gifts.js?v=2"></script>
 <script src="collection.js"></script>
 <script src="garden.js"></script>
 <script src="cafe.js"></script>
@@ -1878,16 +1883,19 @@ function kidAbsorb(d){
   // she picked a starter treat just before the shop got smaller: put it back for her
   if(pk&&!pr&&(d.rewards||[]).some(r=>r&&r.id===pk.id)){const o=STARTERS.find(r=>r.id===pk.id);if(o){pr=starter(o.id);S.rewards.push(pr);cfg=true}}
   if(pr&&S.goal!==pr.id){setOrder([pr.id,...rewardList().map(r=>r.id)]);cfg=true}
+  const split=applySplit(S.rewards,avail(),pk?.split);
+  if(split){S.rewards=split;cfg=true}
   if(got.length)S.log.sort((x,y)=>y.t-x.t);
   if(got.length||cfg||worn)save(cfg?1:0);
   const who=S.kid.trim()||'She';
   if(got.length===1){const e=got[0];toast(e.status==='ok'?`${who} added ${e.name}: ${gain(e)}`:`${who} added ${e.name} (${num(e.pts)} points). Tap Count it in History.`)}
   else if(got.length)toast(`${who} added ${got.length} things. Check History.`);
-  else if(cfg)toast(`${who} is saving for ${pr.name}`);
+  else if(split)toast(who+' split her paw points');
+  else if(cfg&&pr)toast(`${who} is saving for ${pr.name}`);
   else if(bought.length)toast(`${who} got ${bought.join(' and ')} for her kitty`);
   K.busy=true;
   kvEdit(S.kidKey,v=>{const sum=kidSummary();K.last=JSON.stringify(sum);
-    return{...sum,claims:(Array.isArray(v.claims)?v.claims:[]).filter(c=>!(c&&took.has(c.id))),pick:v.pick&&pk&&v.pick.id===pk.id&&v.pick.t===pk.t?null:(v.pick||null),updatedAt:Date.now()}})
+    return{...sum,claims:(Array.isArray(v.claims)?v.claims:[]).filter(c=>!(c&&took.has(c.id))),pick:v.pick&&pk&&v.pick.id===pk.id&&v.pick.t===pk.t&&v.pick.ref===pk.ref?null:(v.pick||null),updatedAt:Date.now()}})
     .catch(()=>{K.last=''}).finally(()=>{K.busy=false;if(K.again){K.again=false;kidAbsorb(K.lastDoc)}});
 }
 function kidLink(){return location.origin+location.pathname+'?kid='+(S.kidKey||'')}
@@ -2033,13 +2041,86 @@ function kidEst(v){
   const wu=wk[weekOf(Date.now())]||0;
   return{list:out.reverse(),add,xp,cap,max,weekUsed:wu,weekLeft:Math.max(0,max-wu),left:Math.max(0,cap-(used[new Date().toDateString()]||0))};
 }
+// A paired child can propose allocations through the existing prize pick.
+// Only copy amounts onto known rewards. Recheck against the adult ledger.
+function applySplit(rewards,balance,split){
+  if(!Array.isArray(split)||!split.length||split.length!==rewards.length||!Number.isSafeInteger(balance))return null;
+  const byId=new Map(split.map(x=>[x?.id,x]));
+  let left=balance;
+  const result=[];
+  for(const reward of rewards){
+    const item=byId.get(reward.id);
+    if(!item||item.cost!==reward.cost||!Number.isSafeInteger(item.amount)||item.amount<0||
+       item.amount>reward.cost||(left-=item.amount)<0)return null;
+    const row={...reward};
+    if(item.amount)row.saved=item.amount;else delete row.saved;
+    result.push(row);
+  }
+  return result;
+}
+let childEditor;
+if(KID){
+  const dialog=$('splitDialog'),editor=$('giftEditor');
+  dialog.append(editor);
+  editor.hidden=false;
+  editor.querySelector('p').textContent='How many points do you want to keep for each prize? Put 0 to move them back.';
+  $('giftCancel').textContent='Cancel';
+  let saving=false;
+  function read(){
+    const v=K.v;
+    const rewards=applySplit(v.rewards,v.bal,v.pick?.split)||v.rewards;
+    const first=[...new Set([v.goal?.id,...(v.queue||[])])].map(id=>rewards.find(r=>r.id===id)).filter(Boolean);
+    const extra=rewards.filter(r=>!first.includes(r));
+    const main=[...first,...extra.filter(r=>r.saved)];
+    return {available:!saving,paw:Math.max(0,v.bal||0),rows:[...main,...extra.filter(r=>!r.saved)],primaryCount:main.length};
+  }
+  childEditor=mountSplit({read,fmt:num});
+  $('kidSplit').onclick=()=>{
+    if(!K.v||saving)return;
+    childEditor.start();
+    dialog.showModal();dialog.scrollTop=0;
+  };
+  $('giftCancel').onclick=()=>dialog.close();
+  $('giftSave').onclick=async()=>{
+    const values=childEditor.checkSplit();
+    if(!values||!dialog.open)return;
+    const split=read().rows.map(({id,cost},i)=>({id,cost,amount:values[i]}));
+    saving=true;$('giftSave').disabled=true;
+    try{
+      if(localKid){
+        const rewards=applySplit(S.rewards,avail(),split);
+        if(!rewards)throw Error();
+        const next={...S,rewards,updated:Date.now()};
+        localStorage.setItem(KEY,JSON.stringify(next));
+        S=next;render();
+      }else{
+        const ref=uid(),t=Date.now();
+        await kvEdit(KID,d=>{
+          if(!applySplit(d.rewards,d.bal,split))throw Error();
+          return {pick:{...d.pick,split,t,ref}};
+        });
+      }
+      dialog.close();toast('Paw points split! 🐾');
+    }catch{
+      $('giftRemaining').textContent='Couldn’t save. Check your points and connection, then try again.';
+      $('giftSave').disabled=false;
+    }finally{saving=false}
+  };
+}
+
 const kidGoal=v=>(v.pick&&(v.rewards||[]).find(r=>r.id===v.pick.id))||v.goal||null;
 function renderKid(v){
   // An older parent device may still send the previous gift card label.
   const clean=r=>r?.id==='rb10'&&r.name==='$10 Roblox card'?{...r,name:'Roblox card'}:r;
   v={...v,goal:clean(v.goal),rewards:(v.rewards||[]).map(clean)};
   showNext(v.rewards.find(r=>r.id===v.queue?.[0]));
-  K.v=v;K.name=v.kid||'';
+  K.v=v;
+  const pending=applySplit(v.rewards,v.bal,v.pick?.split);
+  if(pending)v={...v,rewards:pending,goal:pending.find(r=>r.id===v.goal?.id)||v.goal};
+  $('kidSplit').hidden=!v.rewards.length;
+  $('splitStatus').textContent=pending?'Saved here. Waiting for a grown-up’s app to sync.':'';
+  if($('splitDialog').open)childEditor.checkSplit();
+  K.name=v.kid||'';
   const t=K.name?K.name+"'s Little Kitty Cafe":'Little Kitty Cafe';$('title').textContent=t;document.title=t;
   const est=kidEst(v),a=Math.max(0,(v.bal||0)+est.add),rate=Math.max(1,v.rate||100),goal=kidGoal(v);
   $('bal').textContent=num(a);setLevel((v.life||0)+est.xp,v.step||250);
@@ -2114,8 +2195,8 @@ async function kidLook(changes){
 }
 async function kidPick(id){
   if(!K.v)return;const r=(K.v.rewards||[]).find(x=>x.id===id),g=kidGoal(K.v);if(!r||(g&&g.id===id))return;
-  const pick={id,t:Date.now()};renderKid({...K.v,pick});
-  try{await kvEdit(KID,()=>({pick}));toast(`Now saving for ${r.name}!`)}catch(e){toast("Couldn't pick it. Try again.")}
+  const pick={...K.v.pick,id,t:Date.now(),ref:uid()};renderKid({...K.v,pick});
+  try{await kvEdit(KID,d=>({pick:{...d.pick,id,t:pick.t,ref:pick.ref}}));toast(`Now saving for ${r.name}!`)}catch(e){toast("Couldn't pick it. Try again.")}
 }
 function showPair(text){
   $('kidHello').textContent=text;
