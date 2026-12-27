@@ -2,8 +2,13 @@
 #phoneGo[hidden]{display:none}
 #phoneGo svg{width:36px;height:45px}
 #phoneGo small{font:800 14px Nunito,sans-serif;background:#fff4c9;border-radius:18px;padding:5px 10px}
-#kittyPhone{--line:#572038;--shell:#ff87ba;--sky:#c3adff;position:fixed;margin:auto;width:min(88vw,48vh,456px);width:min(88vw,48dvh,456px);max-width:none;max-height:none;aspect-ratio: .56;container-type:inline-size;border:0;padding:0;background:none;overflow:visible;color:var(--line);font-family:var(--pop);user-select:none;-webkit-user-select:none;touch-action:manipulation}
-#kittyPhone::backdrop{background:#351427b8;backdrop-filter:blur(5px)}
+/* All phone children are positioned. WebKit can otherwise give the open
+   dialog zero height. Derive both dimensions from the same stable viewport. */
+#kittyPhone{--size:min(88vw,48vh,456px);--line:#572038;--shell:#ff87ba;--sky:#c3adff;position:fixed;margin:auto;inset:0;width:var(--size);height:calc(var(--size) / .56);max-width:none;max-height:none;container-type:inline-size;border:0;padding:0;background:none;overflow:visible;color:var(--line);font-family:var(--pop);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+@supports (height:1svh){#kittyPhone{--size:min(88vw,48svh,456px)}}
+#kittyPhone::backdrop{background:#351427d9}
+html.phone-open,html.phone-open body{overflow:hidden;overscroll-behavior:none}
+html.phone-open #scene *{animation-play-state:paused!important}
 #kittyPhone *{box-sizing:border-box}
 #kittyPhone button{color:inherit;font:650 5.4cqw/1.1 var(--pop);box-shadow:none;min-height:0;cursor:pointer;touch-action:manipulation;border:none;background:transparent;padding:0;transition:transform .12s}
 #kittyPhone button:active{transform:scale(.95)}

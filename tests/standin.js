@@ -30,7 +30,7 @@ const check=(label,ok,extra)=>{console.log((ok?'ok    ':'FAIL  ')+label+(extra!=
 const bytes=v=>typeof v==='string'?Buffer.byteLength(v)+1:typeof v==='number'?8:Array.isArray(v)?v.reduce((n,x)=>n+bytes(x),0)
   :v&&typeof v==='object'?Object.entries(v).reduce((n,[k,x])=>n+bytes(k)+bytes(x),0):1;
 const tooBig=(id,d)=>bytes(d)+bytes('kidviews')+bytes(id)+16+32>1048576;
-async function start(){
+async function start(browserLaunch=launch){
 const docs={cafes:{},kidviews:{}};const pages=[];
 const isMem=(c,id,e)=>{const d=docs[c][id];if(!d)return false;const cafe=c==='cafes'?d:docs.cafes[d.cafe];return !!(e&&cafe&&cafe.members.includes(e))};
 // Large-history tests share ~1 MiB snapshots. Serialize once rather than asking
@@ -40,7 +40,7 @@ const bcast=(c,id)=>{
   for(const p of pages)if(!p.isClosed())
     p.evaluate(([k,d])=>window.__snap(k,JSON.parse(d)),message).catch(()=>{});
 };
-const b=await launch();
+const b=await browserLaunch();
 // a phone of its own; seed is what its browser already has saved
 async function dev(email,url,vp,seed){
   const ctx=await b.newContext({viewport:vp||{width:390,height:844}});

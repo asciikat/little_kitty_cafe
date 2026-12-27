@@ -44,7 +44,9 @@ window.mountPhone=function({name,read,apply,icon,ask}){
   function open(){
     if(!read().c.phone?.got)return ask();
     if(box.open)return;
-    home();box.showModal();
+    home();
+    box.showModal();
+    document.documentElement.classList.add('phone-open');
   }
   function page(label,body){
     screen.innerHTML='<div class="page">'+title(label)+body+'</div>';
@@ -96,7 +98,11 @@ window.mountPhone=function({name,read,apply,icon,ask}){
   launch.onclick=open;
   box.querySelector('.heartKey').onclick=home;
   box.querySelector('.closePhone').onclick=()=>box.close();
-  box.onclose=()=>stop();
+  box.onclose=()=>{
+    if(box.open)return;
+    document.documentElement.classList.remove('phone-open');
+    stop();
+  };
   return {refresh,open};
 };
 
