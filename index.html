@@ -557,8 +557,8 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 <h2 class="giftStep" id="giftTypeTitle"><span>1</span>Which points?</h2>
 <div class="choices" role="group" aria-labelledby="giftTypeTitle">
 <button class="choice" aria-pressed="false" data-to="both"><svg aria-hidden="true"><use href="#giftBoth"/></svg><span class="copy"><b>Both</b><small>Same amount for each</small></span><span class="radio"></span></button>
-<button class="choice" aria-pressed="false" data-to="kitty"><svg aria-hidden="true"><use href="#giftKit"/></svg><span class="copy"><b>Kitty only</b><small>Spend in Kitty Café</small></span><span class="radio"></span></button>
-<button class="choice" aria-pressed="false" data-to="paw"><svg aria-hidden="true"><use href="#giftPawcoin"/></svg><span class="copy"><b>Paw only</b><small>Save for real gifts</small></span><span class="radio"></span></button>
+<button class="choice" aria-pressed="false" data-to="kitty"><svg aria-hidden="true"><use href="#giftKit"/></svg><span class="copy"><b>Kitty only</b><small>Buy outfits, toys and room decorations in Kitty Café.</small></span><span class="radio"></span></button>
+<button class="choice" aria-pressed="false" data-to="paw"><svg aria-hidden="true"><use href="#giftPawcoin"/></svg><span class="copy"><b>Paw only</b><small>Save for real gifts.<br><span id="giftRate"></span></small></span><span class="radio"></span></button>
 </div>
 <h2 class="giftStep money" id="giftHowTitle"><span>2</span>How many?</h2>
 <div class="amounts" role="group" aria-labelledby="giftHowTitle">
@@ -596,6 +596,12 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
   <div class="top"><h1 id="pT">Settings</h1><button class="ghost" id="undoSettings" hidden>↶ Undo</button><button id="closeParent">Done</button></div>
 
   <button id="settingsGift"><svg aria-hidden="true"><use href="#giftPresent"/></svg>Give points</button>
+  <div class="pp" id="pointGuide">
+    <h2>How points work</h2>
+    <p><b>🐾 Paw points</b> go towards real rewards like a Roblox card or an iPad.</p>
+    <b id="parentRate"></b>
+    <p><b>🐱 Kitty points</b> buy outfits, toys and room decorations in Kitty Café. They have no cash value. Spending them keeps her paw savings safe.</p>
+  </div>
   <div class="pp" id="familyEntry" hidden>
     <h2>Family sharing</h2>
     <p class="note">Open on a grown-up’s phone. The first time, this copies your progress into a separate family save. Keep using the family bookmark for shared updates. Daily quests stay here on this device.</p>
@@ -683,7 +689,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
     <h2>Basics</h2>
     <div class="set">
       <label>Kid's name<input id="sName" maxlength="30"></label>
-      <label>Points for $1<input id="sRate" type="number" min="1" step="1" inputmode="numeric"></label>
+      <label>Paw points for $1<input id="sRate" type="number" min="1" step="1" inputmode="numeric"></label>
     </div>
     <p class="note" style="margin:0" id="rateNote"></p>
     <button id="payAdult">Record cash payout</button>
@@ -1436,7 +1442,15 @@ function closeParent(){
   $('parent').setAttribute('aria-labelledby','pT');$('pointAdvanced').open=false;render()
 }
 $('closeParent').onclick=closeParent;
+function updatePointGuide(){
+  const rate=rateNow();
+  const unit=100%rate===0?'1 paw point = '+cash$(1):'';
+  const dollar=num(rate)+' paw points = $1';
+  $('parentRate').textContent=rate===1?unit:[unit,dollar].filter(Boolean).join(' · ');
+  $('giftRate').textContent=unit||dollar;
+}
 function renderParent(full){
+  updatePointGuide();
   gifts?.preview();
   showOrder();
   $('pointBalances').textContent=num(avail())+' paw points · '+num(cafeNow().left)+' kitty points';
@@ -1542,7 +1556,7 @@ const gifts=KID?null:mountGifts({
   }
 });
 if(!KID){
-  $('givePoints').onclick=$('settingsGift').onclick=()=>gifts.open();
+  $('givePoints').onclick=$('settingsGift').onclick=()=>{updatePointGuide();gifts.open()};
 }
 $('copyBk').onclick=async()=>{
   const txt=JSON.stringify(S);
@@ -2275,7 +2289,7 @@ if(window.LKC_FAMILY_AVAILABLE){
       $('openParent').click();
       $('parent').scrollTop=0;
     };
-    if(!localMode&&new URLSearchParams(location.search).has('give'))gifts.open();
+    if(!localMode&&new URLSearchParams(location.search).has('give'))$('givePoints').click();
     else if(setup||(!localMode&&!localStorage.getItem('lkc.cafe'))){
       if(localMode)$('openParent').click();
       else $('familySettings').click();

@@ -26,6 +26,14 @@ async function local(){
     await localApp(p.context(),false);
     await p.goto(U);
     await p.tap('#givePoints');
+    assert.equal(await p.innerText('#giftRate'),'1 paw point = $0.01');
+    await p.tap('#giftBack');
+    await p.tap('#openParent');
+    assert.match(await p.innerText('#pointGuide'),/100 paw points = \$1/);
+    await p.fill('#sRate','50');
+    assert.match(await p.innerText('#parentRate'),/1 paw point = \$0.02/);
+    await p.fill('#sRate','100');
+    await p.tap('#settingsGift');
     await emptyAmount(p);
     await choose(p,'both',50);
     await p.tap('#giftPanel [data-n="50"]'); // A repeat tap is still just 50.
