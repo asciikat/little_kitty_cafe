@@ -15,6 +15,7 @@ const assert=require('node:assert/strict');
     assert.equal((await p.textContent('#cafeKp')).trim(),kitty.toLocaleString('en-US')+' kitty points');
   };
   const award=async(type,n)=>{
+    if(!await p.isVisible('#bonusWallet'))await tap('#pointAdvanced summary');
     await p.selectOption('#bonusWallet',type);await p.fill('#bPts',String(n));await tap('#bGo');await dismiss(p);
   };
   assert.match(await p.innerText('#upNext'),/iPad.*40,000/);

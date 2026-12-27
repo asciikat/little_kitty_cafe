@@ -355,5 +355,5 @@
     return svg('0 0 400 400',dot(199,371,151,'#62224026',0,19)
       +anim(action,anim('body',kitten)+effects(action))+(on.penguin?penguin():'')+Adventures.companion(on));
   }
-  window.KittyArt={cat,icon};
+  window.KittyArt={cat,icon,portrait:()=>face({},'idle',palette({}))};
 })();

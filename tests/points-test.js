@@ -34,7 +34,7 @@ await Promise.all([
   check('the bar says it is full',(await p.textContent('#wkN'))==='1,000 of 1,000 paw points'&&/max reached/.test(await p.textContent('#wkMsg')));
   await p.click('#tUndo');check('Undo takes the XP back',(await p.textContent('#lvlNext'))==='150 more XP to level 2',await p.textContent('#lvlNext'));
   // a bonus by hand is on top
-  await p.click('#openParent');await p.fill('#bPts','200');await p.click('#bGo');await p.click('#closeParent');
+  await p.click('#openParent');await p.click('#pointAdvanced summary');await p.fill('#bPts','200');await p.click('#bGo');await p.click('#closeParent');
   check('a bonus is on top of the max',await bal(p)==='1,200'&&(await p.textContent('#wkN'))==='1,000 of 1,000 paw points');
   // spending does not make room
   await p.click('[data-buy=r2]');await p.click('#msgBtns button:nth-child(2)');

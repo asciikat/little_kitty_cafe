@@ -214,6 +214,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 </style>
 <link rel="stylesheet" href="kitty.css">
 <link rel="stylesheet" href="cafe.css">
+<link rel="stylesheet" href="gifts.css">
 <style>
 .tools{flex-wrap:wrap}
 #undoCafe{padding:5px 9px;font-size:15px;min-height:34px}
@@ -274,8 +275,9 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
     <button class="po settings" id="openParent" aria-label="Settings" title="Settings" data-picnic="settings"></button>
   </div>
 </header>
-<div id="familyShortcut" class="po" hidden style="text-align:center;margin:8px auto 14px">
-  <button class="ghost" id="familySettings" style="font-size:16px;padding:8px 18px">Family sharing</button>
+<div id="familyShortcut" class="po">
+  <button id="givePoints"><svg aria-hidden="true"><use href="#giftPresent"/></svg>Give points</button>
+  <button class="ghost" id="familySettings" hidden>Family sharing</button>
 </div>
 <aside id="startupTip" style="max-width:94vw;margin:8px auto;text-align:center;background:#fff8ed;padding:10px" hidden>To play, open the complete app in Safari, Chrome or Edge with JavaScript enabled. A file preview can only show the picture.</aside>
 <noscript><p style="text-align:center">This is a picture only. Open the game in a browser with JavaScript enabled to play.</p></noscript>
@@ -352,6 +354,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
       <div class="kbar" id="kbar" aria-hidden="true"><div class="track"><div class="fill" id="kFill"></div></div><span class="ms" style="left:25%"><span>Nya!</span><i>¼</i></span><span class="ms" style="left:50%"><span>Halfway!</span><i>½</i></span><span class="ms" style="left:75%"><span>Almost!</span><i>¾</i></span><span class="ms" style="left:100%"><span>Got it!</span><i>🎁</i></span><span class="cat" id="kCat">😺</span></div>
       <p class="muted" id="aimMsg" style="margin:6px 0 0;font-weight:800"></p>
       <p id="upNext" hidden></p>
+      <div id="pawPots" hidden></div>
       <button class="ghost" id="aimPick" hidden>Choose a prize</button>
     </div>
   </div>
@@ -498,9 +501,101 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 </div></div>
 
 <!-- parent panel -->
-<div id="parent" role="dialog" aria-modal="true" aria-labelledby="pT"><div class="band"><div class="wrap">
+<div id="parent" role="dialog" aria-modal="true" aria-labelledby="pT"><section id="giftPanel" hidden>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<g id="giftFace" stroke-linecap="round" stroke-linejoin="round"></g>
+<g id="giftGlitter" stroke="#632244" stroke-width="2.8" stroke-linejoin="round" fill="#ffdb71"><path d="M0-15Q2-2 12 0Q2 2 0 15Q-2 2-12 0Q-2-2 0-15Z"/></g>
+<g id="giftFoot" stroke="#481e13" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-24 2C-24-25 21-30 24 0C27 21-22 24-24 2Z" fill="#fff9ef" stroke-width="5"/>
+<path d="M-7 16L-7 7M7 16L7 7" fill="none" stroke-width="3.6"/></g>
+<symbol id="giftPawcoin" viewBox="0 0 64 64">
+<g stroke="#51233e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="32" cy="34" r="28" fill="#59cba8"/><circle cx="32" cy="30" r="27.5" fill="#a8f0d4"/>
+<circle cx="32" cy="30" r="22.5" fill="#c8fae6" stroke="#62c4a7" stroke-width="2"/>
+<g fill="#217d68" stroke-width="1.5" stroke="#155b4b">
+<ellipse cx="26" cy="20.3" rx="3.4" ry="4.9" transform="rotate(-12 26 20.3)"/><ellipse cx="38" cy="20.3" rx="3.4" ry="4.9" transform="rotate(12 38 20.3)"/>
+<ellipse cx="17.8" cy="28.8" rx="3.3" ry="4.3" transform="rotate(-25 17.8 28.8)"/><ellipse cx="46.2" cy="28.8" rx="3.3" ry="4.3" transform="rotate(25 46.2 28.8)"/>
+<path d="M21 37Q32 18 43 37C47 47 37 44 32 43C27 44 17 47 21 37Z"/></g>
+<path d="M12 17Q15 12 20 10" fill="none" stroke="white" stroke-width="3"/>
+</g></symbol>
+<symbol id="giftKit" viewBox="0 0 64 64">
+<g stroke="#51233e" stroke-width="3.2" stroke-linecap="round">
+<circle cx="32" cy="34" r="28" fill="#f28fbe"/><circle cx="32" cy="30" r="27.5" fill="#ffc1da"/><circle cx="32" cy="30" r="22.5" fill="#ffdfec" stroke="#ec94ba" stroke-width="2"/>
+<path d="M12 17Q15 12 20 10" fill="none" stroke="white" stroke-width="3"/></g>
+<use href="#giftFace" transform="translate(6 13) scale(.13)"/></symbol>
+<symbol id="giftBoth" viewBox="0 0 75 66">
+<use href="#giftPawcoin" x="22" y="1" width="52" height="52"/><use href="#giftKit" x="0" y="15" width="51" height="51"/><use href="#giftGlitter" transform="translate(13 11) scale(.6)"/>
+</symbol>
+<symbol id="giftPresent" viewBox="0 0 64 64">
+<g stroke="#551d3b" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M10 27H54V55Q54 59 50 59H14Q10 59 10 55Z" fill="#ffaccf"/><path d="M10 33H54V38H10" fill="#ef79ad" stroke="none"/>
+<path d="M26 28H38V59H26Z" fill="#ffde77"/>
+<path d="M33 20C-2 24 13-13 33 20ZM31 20C66 24 51-13 31 20Z" fill="#ffdc72"/>
+<rect x="6" y="19" width="52" height="14" rx="3" fill="#fff3e8"/><path d="M25 19H39V33H25Z" fill="#ffdc72"/>
+</g></symbol>
+</defs>
+</svg>
+
+<div class="header"><div class="logo"><svg viewBox="0 0 64 64" fill="none" stroke="#51233e" stroke-width="3.7" stroke-linejoin="round" aria-hidden="true"><path fill="#ffe6ba" d="M10 23h44v31H10z"/><path fill="#fff9e9" d="M16 31h13v11H16z"/><rect x="36" y="32" width="11" height="22" rx="2" fill="#ff91bb"/><path fill="#ff619e" d="M4 23l7-14h42l7 14q0 11-11 5-6 6-12 0-5 6-11 0-6 6-12 0Q4 34 4 23z"/><path fill="#fff8e8" d="M14 23l6-14h8l-2 14q0 10-12 5zM37 23L36 9h8l5 14v5q-6 6-12 0z"/><path fill="#ffacbc" d="M7 53h50v4H7z"/></svg>Little Kitty Café</div><button class="ghost" id="giftBack">Close</button></div>
+<div class="hero">
+<h1 id="giftTitle"><span id="giftHeading">Give points</span><br><span id="giftWho"></span></h1>
+<svg viewBox="0 0 310 208" class="giftCat" aria-hidden="true">
+<use href="#giftGlitter" transform="translate(17 92) scale(.91)"/>
+<use href="#giftGlitter" transform="translate(289 76) scale(.64)"/>
+<use href="#giftGlitter" transform="translate(263 28) scale(.48)"/>
+<g transform="translate(-12 4)"><path d="M44 49C0 34 20 7 36 25C43 3 66 16 44 49Z" fill="#ff79ad" stroke="#602342" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M26 27q-3 4 2 8" fill="none" stroke="#fff1f4" stroke-width="3.6" stroke-linecap="round"/></g>
+<use href="#giftFace" transform="translate(0 13) scale(.775)"/>
+</svg>
+<svg viewBox="0 0 310 42" class="paws" aria-hidden="true"><use href="#giftFoot" transform="translate(82 22)"/><use href="#giftFoot" transform="translate(228 22)"/></svg>
+</div>
+<p id="giftConnection" hidden>Open Family settings and sign in to give shared points.</p>
+<div class="sheet" id="giftSheet">
+<div id="giftRestore" role="status" hidden>Gift undone.</div>
+<div id="giftGive">
+<h2 class="giftStep" id="giftTypeTitle"><span>1</span>Which points?</h2>
+<div class="choices" role="group" aria-labelledby="giftTypeTitle">
+<button class="choice" aria-pressed="false" data-to="both"><svg aria-hidden="true"><use href="#giftBoth"/></svg><span class="copy"><b>Both</b><small>Same amount for each</small></span><span class="radio"></span></button>
+<button class="choice" aria-pressed="false" data-to="kitty"><svg aria-hidden="true"><use href="#giftKit"/></svg><span class="copy"><b>Kitty only</b><small>Spend in Kitty Café</small></span><span class="radio"></span></button>
+<button class="choice" aria-pressed="false" data-to="paw"><svg aria-hidden="true"><use href="#giftPawcoin"/></svg><span class="copy"><b>Paw only</b><small>Save for real gifts</small></span><span class="radio"></span></button>
+</div>
+<h2 class="giftStep money" id="giftHowTitle"><span>2</span>How many?</h2>
+<div class="amounts" role="group" aria-labelledby="giftHowTitle">
+<button data-n="25" aria-pressed="false">25</button>
+<button data-n="50" aria-pressed="false">50</button>
+<button data-n="100" aria-pressed="false">100</button>
+<button data-n="other" aria-pressed="false" aria-controls="giftCustomBox" aria-expanded="false">Other</button>
+</div>
+<label id="giftCustomBox" class="otherbox" hidden>Number of points<input id="giftCustom" placeholder="Type here" pattern="[0-9]*" inputmode="numeric" maxlength="6" autocomplete="off" aria-describedby="giftInvalid"></label>
+<p id="giftInvalid" hidden role="alert" style="color:#96214f;margin-top:8px">Enter a whole number from 1 to 999,999.</p>
+</div>
+<div id="giftSuccess" hidden>
+<svg class="present" aria-hidden="true"><use href="#giftPresent"/></svg>
+<h2 tabindex="-1" id="giftThanks">Points given!</h2>
+<p id="giftReceipt"></p><p id="giftProblem" role="alert"></p>
+</div>
+<div class="totals" aria-live="polite">
+<div class="total"><span><svg aria-hidden="true"><use href="#giftKit"/></svg>Kitty points</span><div class="number" id="giftKitty"></div></div>
+<div class="total"><span><svg aria-hidden="true"><use href="#giftPawcoin"/></svg>Paw points</span><div class="number" id="giftPaw"></div></div>
+</div>
+<button class="primary" id="giftConfirm" disabled><svg aria-hidden="true"><use href="#giftPresent"/></svg><span id="giftLabel">Give points</span></button>
+<div id="giftFinish" hidden>
+<button id="giftDone" class="primary">Done</button>
+<button id="giftUndo" class="undo"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M4 10h10a6 6 0 0 1 0 12h-4M10 4l-6 6 6 6"/></svg>Undo this gift</button>
+</div>
+</div>
+<div id="giftEditor" class="sheet" hidden>
+  <p>Enter the total to keep for each reward. Use 0 to release points.</p>
+  <p id="giftRemaining" role="status"></p>
+  <div id="giftRows"></div>
+  <button id="giftSave" class="primary">Save split</button>
+  <button id="giftCancel" class="ghost">Back</button>
+</div>
+<button class="ghost" id="giftSplit">Split paw points</button></section><div class="band"><div class="wrap">
   <div class="top"><h1 id="pT">Settings</h1><button class="ghost" id="undoSettings" hidden>↶ Undo</button><button id="closeParent">Done</button></div>
 
+  <button id="settingsGift"><svg aria-hidden="true"><use href="#giftPresent"/></svg>Give points</button>
   <div class="pp" id="familyEntry" hidden>
     <h2>Family sharing</h2>
     <p class="note">Open on a grown-up’s phone. The first time, this copies your progress into a separate family save. Keep using the family bookmark for shared updates. Daily quests stay here on this device.</p>
@@ -553,6 +648,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
     <button class="ghost" id="addAct">Add activity</button>
   </div>
 
+  <details id="pointAdvanced"><summary>Advanced · Correct points or add a note</summary>
   <div class="pp" id="pointPanel">
     <h2>Give or take points</h2>
     <p id="pointBalances" aria-live="polite"></p>
@@ -565,6 +661,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
     </div>
     <button id="bGo">Add to balance</button>
   </div>
+  </details>
   <div class="pp" id="rwPanel">
     <h2>Reward order</h2>
     <p class="note" style="margin:0">Give the current prize to start saving for the next one. Leftover paw points carry over. Removing a prize from this list keeps it in the shop.</p>
@@ -608,6 +705,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 <script src="christmas.js"></script>
 <script src="adventures.js"></script>
 <script src="kitty.js"></script>
+<script src="gifts.js"></script>
 <script src="collection.js"></script>
 <script src="garden.js"></script>
 <script src="cafe.js"></script>
@@ -769,6 +867,15 @@ const num=n=>(+n||0).toLocaleString('en-US'); // 1,000
 function balance(){return S.log.reduce((n,e)=>ok(e)?n+(isGain(e)?e.pts:-e.pts):n,0)}
 function reserved(){return S.log.reduce((n,e)=>e.status==='pending'&&!isGain(e)?n+e.pts:n,0)}
 const avail=()=>balance()-reserved();
+// Reserved amounts live on the same reward records as costs and follow settings sync.
+const freePaws=(rewards=S.rewards,total=avail())=>total-rewards.reduce((sum,r)=>sum+(r.saved||0),0);
+const spendable=r=>freePaws()+(r.saved||0);
+function showPots(rows,total){
+  const box=$('pawPots'),saved=rows.filter(r=>r.saved);
+  box.hidden=!saved.length;
+  box.innerHTML=saved.length?saved.map(r=>`<div><span>${esc(r.icon)} ${esc(r.name)}</span><b>${num(r.saved)} saved</b></div>`).join('')+
+    `<div><span>Free to use</span><b>${num(freePaws(rows,total))}</b></div>`:'';
+}
 // The weekly max: what she does turns into paw points (money) up to weekCap dollars a week, Monday to
 // Sunday. Past it an entry's pts is only what still fits, and xp keeps its full worth, so she still levels up.
 const xpOf=e=>e.xp==null?e.pts:e.xp;
@@ -1131,9 +1238,9 @@ function render(){
   $('acts').innerHTML=S.acts.map(x=>`<button class="act" data-act="${esc(x.id)}"><b>${esc(x.icon)}</b><span>${esc(x.name)}</span><small>${esc(actSmall(x))}</small></button>`).join('')||'<p class="empty">Add activities in Settings.</p>';
   const rate=Math.max(1,S.rate);
   $('shop').innerHTML=S.rewards.slice().sort(byShop).map(r=>{
-    const g=r.id===S.goal,can=a>=r.cost;
+    const g=r.id===S.goal,usable=spendable(r),can=usable>=r.cost;
     return `<div class="rw${g?' goal':''}" data-rid="${esc(r.id)}">${g?'<span class="tag">Her prize</span>':''}${picOrIcon(r)}<h3>${esc(r.name)}</h3><span class="cost">${num(r.cost)} points</span>
-    <span class="need">${can?'Ready to give!':`${num(r.cost-a)} more points to go`}</span>
+    <span class="need">${can?'Ready to give!':`${num(r.cost-usable)} more points to go`}</span>
     <div class="row"><button data-buy="${esc(r.id)}" ${can?'':'disabled style="opacity:.45"'}>Give it</button><button class="ghost" data-goal="${esc(r.id)}" aria-label="Make ${esc(r.name)} her prize" aria-pressed="${g}">${g?'★':'☆'}</button></div></div>`}).join('')+
 
     `<div class="rw add"><span class="ic">🖼️</span><h3>New treat</h3><span class="need">${FINE?'Drag a picture here from your computer, or click Add a treat.':'Tap Add a treat and pick a picture for it.'}</span><div class="row"><button data-newrw>Add a treat</button></div></div>`;
@@ -1142,7 +1249,10 @@ function render(){
   const sum=f=>S.log.reduce((n,e)=>ok(e)&&f(e)?n+e.pts:n,0);
   const week=sum(e=>isGain(e)&&e.t>=weekOf(Date.now())),treats=sum(e=>e.type==='spend'),paid=sum(e=>e.type==='cash');
   $('week').innerHTML=[[num(week)+' pts','Earned since Monday'],[num(life)+' XP','Earned all time'],[num(treats)+' pts','Spent on treats'],[num(paid)+' pts','Paid out']].map(([b,t])=>`<div><b>${b}</b><small>${t}</small></div>`).join('');
-  renderCafe();drawJar();renderAim(S.rewards.find(r=>r.id===S.goal)||null,Math.max(0,a),false);
+  const target=S.rewards.find(r=>r.id===S.goal)||null;
+  const progress=Math.max(0,target?spendable(target):freePaws());
+  showPots(S.rewards,a);
+  renderCafe();drawJar(target,progress);renderAim(target,progress,false);
   if($('parent').classList.contains('on'))renderParent();
   if(F.ready){kidWatch();kidSchedule()}
   renderWishes();
@@ -1165,6 +1275,7 @@ function renderAim(goal,have,kid){
   $('kCat').textContent=p>=100?'😻':p>=75?'😸':p>=50?'😺':'🐱';
   $('kbar').querySelectorAll('.ms').forEach((m,i)=>m.classList.toggle('on',p>=MS[i]));
   $('aimMsg').textContent=left<=0?(kid?'You have enough! Go tell a grown-up! 🎉':`${who} has enough! Tap Give it in the shop.`):(kid?`${num(left)} more paw points to go!`:`${num(left)} more points to go`);
+  if(have>(goal.saved||0)&&!$('pawPots').hidden)$('aimMsg').textContent+=' Includes '+num(have-(goal.saved||0))+' free points.';
   msCheck(goal,have,kid);
 }
 $('aimPick').onclick=()=>$('shopBand').scrollIntoView({behavior:still.matches?'auto':'smooth'});
@@ -1176,7 +1287,7 @@ function msCheck(goal,have,kid){
   const keep=()=>{try{localStorage.setItem(MSKEY,JSON.stringify({g:key,m}))}catch(e){}};
   if(!st||st.g!==key){keep();return}
   if(m===st.m)return;
-  keep();if(m>st.m)celebrate(m,goal,have,kid);
+  keep();if(m>st.m&&!$('parent').classList.contains('giving'))celebrate(m,goal,have,kid);
 }
 function celebrate(m,goal,have,kid){
   const nm=goal.name,name=S.kid.trim(),who=name||'She',left=Math.max(0,goal.cost-have);
@@ -1212,13 +1323,24 @@ function message(icon,title,body,buttons){
 }
 
 // ---------- toast + undo ----------
-let undoSnap=null,tT;
+let undoSnap=null,undoReward=null,tT;
 function toast(msg,canUndo){
   $('tMsg').textContent=msg;$('tUndo').style.display=canUndo?'':'none';
   $('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),5000);
 }
-const remember=()=>{if(localMode)return;undoSnap=JSON.stringify(S.log)};
-$('tUndo').onclick=()=>{if(localMode)return rewind();if(!undoSnap)return;const old=JSON.parse(undoSnap),was=new Set(old.map(e=>e.id)),now=new Set(S.log.map(e=>e.id));
+const remember=()=>{if(localMode)return;undoReward=null;undoSnap=JSON.stringify(S.log)};
+$('tUndo').onclick=()=>{if(localMode)return rewind();if(!undoSnap)return;
+  if(undoReward){
+    const {entry,reward,saved,order,after}=undoReward;
+    const r=S.rewards.find(x=>x.id===reward);
+    if(!r||!S.log.some(x=>x.id===entry)||r.saved||JSON.stringify(rewardList().map(x=>x.id))!==after){
+      toast('Rewards changed. Check the latest balances.');return;
+    }
+    S.log=S.log.filter(x=>x.id!==entry);S.gone.push(entry);
+    if(saved)r.saved=Math.min(saved,r.cost);
+    setOrder(order);undoReward=undoSnap=null;save(1);toast('Undone');return;
+  }
+  const old=JSON.parse(undoSnap),was=new Set(old.map(e=>e.id)),now=new Set(S.log.map(e=>e.id));
   S.gone=(S.gone||[]).filter(id=>!was.has(id)).concat([...now].filter(id=>!was.has(id)));
   for(const e of old){const c=S.log.find(x=>x.id===e.id);if(c&&c.status!==e.status)e.m=Date.now()}
   S.log=old;undoSnap=null;save();toast('Undone')};
@@ -1282,31 +1404,40 @@ $('shop').addEventListener('click',e=>{
     save(1);return
   }
   const by=e.target.closest('[data-buy]');
-  if(by){const r=S.rewards.find(x=>x.id===by.dataset.buy);if(!r||avail()<r.cost)return;
+  if(by){const r=S.rewards.find(x=>x.id===by.dataset.buy);if(!r||spendable(r)<r.cost)return;
     message(okPic(r.img)?{img:r.img}:r.icon,`Give ${r.name}?`,`This uses ${num(r.cost)} of ${num(avail())} paw points.`,[{t:'Not yet'},{t:'Give it',hot:1,fn:()=>{
-      remember();S.log.unshift({id:uid(),t:Date.now(),type:'spend',name:r.name,icon:r.icon,pts:r.cost,status:'ok'});
-      setOrder(rewardList().filter(x=>x.id!==r.id).map(x=>x.id));save(1);boom();toast(`Treat time: ${r.name}`,true)}}]);return}
+      const current=S.rewards.find(x=>x.id===r.id);
+      if(!current||current.cost!==r.cost||spendable(current)<current.cost)return;
+      remember();
+      const entry=uid(),order=rewardList().map(x=>x.id),next=order.filter(id=>id!==r.id);
+      if(!localMode)undoReward={entry,reward:r.id,saved:current.saved,order,after:JSON.stringify(next)};
+      delete current.saved;S.log.unshift({id:entry,t:Date.now(),type:'spend',name:r.name,icon:r.icon,pts:r.cost,status:'ok'});
+      setOrder(next);save(1);boom();toast(`Treat time: ${r.name}`,true)}}]);return}
 
 });
 $('payAdult').onclick=()=>{cash=1;showCash();open('cashOv')};
 $('cMinus').onclick=()=>{cash=Math.max(1,cash-1);showCash()};
-$('cPlus').onclick=()=>{cash=Math.min(Math.floor(avail()/Math.max(1,S.rate)),cash+1)||1;showCash()};
+$('cPlus').onclick=()=>{cash=Math.min(Math.floor(freePaws()/Math.max(1,S.rate)),cash+1)||1;showCash()};
 $('cashGo').onclick=()=>{
-  const p=cash*Math.max(1,S.rate);if(avail()<p)return;
+  const p=cash*Math.max(1,S.rate);if(freePaws()<p)return;
   remember();S.log.unshift({id:uid(),t:Date.now(),type:'cash',name:`$${cash} cash`,icon:'💵',pts:p,status:'ok'});
   close('cashOv');save();toast(`Redeemed ${num(p)} paw points`,true);
 };
 $('hist').addEventListener('click',e=>{
   const rm=e.target.closest('[data-rm]'),okb=e.target.closest('[data-ok]');
-  if(rm){const it=S.log.find(x=>x.id===rm.dataset.rm);remember();S.log=S.log.filter(x=>x!==it);if(it)S.gone.push(it.id);save();toast(`Removed ${it?it.name:''}`,true)}
+  if(rm){const it=S.log.find(x=>x.id===rm.dataset.rm);if(it&&isGain(it)&&ok(it)&&it.pts>freePaws()&&freePaws()<avail()){toast('Release saved paw points first');return}remember();S.log=S.log.filter(x=>x!==it);if(it)S.gone.push(it.id);save();toast(`Removed ${it?it.name:''}`,true)}
   if(okb){const it=S.log.find(x=>x.id===okb.dataset.ok);if(!it)return;if(!isGain(it)&&balance()<it.pts){toast('Not enough points for that');return}remember();if(it.type==='earn')fitWeek(it);it.status='ok';it.m=Date.now();save();toast(`Counted ${it.name}${it.type==='earn'?': '+gain(it):''}`,true)}
 });
 
 // ---------- parent ----------
-$('openParent').onclick=()=>{if(KID)return;renderParent(true);$('parent').classList.add('on');$('closeParent').focus()};
-function closeParent(){$('parent').classList.remove('on');render()}
+$('openParent').onclick=()=>{if(KID)return;renderParent(true);$('parent').classList.add('on');$('parent').scrollTop=0;$('closeParent').focus()};
+function closeParent(){
+  $('parent').classList.remove('on','giving');$('giftPanel').hidden=true;
+  $('parent').setAttribute('aria-labelledby','pT');$('pointAdvanced').open=false;render()
+}
 $('closeParent').onclick=closeParent;
 function renderParent(full){
+  gifts?.preview();
   showOrder();
   $('pointBalances').textContent=num(avail())+' paw points · '+num(cafeNow().left)+' kitty points';
   renderFam();renderKidBox();
@@ -1315,7 +1446,7 @@ function renderParent(full){
     return `<div data-id="${esc(a.id)}" style="display:grid;gap:8px"><div class="ed"><input class="e" data-f="icon" value="${esc(a.icon)}" aria-label="Icon" maxlength="4"><input data-f="name" value="${esc(a.name)}" aria-label="Activity name" maxlength="30"><input class="n" data-f="pts" type="number" min="0" step="1" value="${a.pts}" aria-label="Points"${T.length?' disabled title="The special sets the points"':''}><select class="u" data-f="unit" aria-label="Per"><option value="hour"${a.unit==='hour'?' selected':''}>per hour</option><option value="time"${a.unit==='time'?' selected':''}>each time</option></select><button data-del aria-label="Delete ${esc(a.name)}">✕</button></div>${a.unit==='hour'?`<div class="tiers">${T.length?'<span class="note">🎟️ Special, all in one go. Under the first step she gets a share of it; in between pays the step below.</span>':''}${T.map((t,i)=>`<div class="tier" data-ti="${i}"><input type="number" data-tf="h" min="0.25" step="0.25" value="${+t.h}" aria-label="Hours in one go"><span>hours in one go =</span><input type="number" data-tf="pts" min="0" step="1" value="${+t.pts}" aria-label="Points for ${+t.h} hours"><span>points</span><button class="x" data-tdel aria-label="Remove this step">✕</button></div>`).join('')}<button class="ghost sm" data-tadd>${T.length?'＋ Add a step':'＋ Add a special for longer in one go'}</button></div>`:''}</div>`}).join('');
   $('rwTip').textContent=FINE?'Drag a picture from your computer onto a reward to give it that picture, or onto this box for a new treat.':'Tap 🖼️ to give a reward a picture from your photos.';
   $('edRw').innerHTML=S.rewards.map(r=>`<div class="ed r" data-id="${esc(r.id)}"><input class="e" data-f="icon" value="${esc(r.icon)}" aria-label="Icon" maxlength="4"><button class="pb" data-pic aria-label="Picture for ${esc(r.name)}">${okPic(r.img)?`<img src="${r.img}" alt="">`:'🖼️'}</button><input data-f="name" value="${esc(r.name)}" aria-label="Reward name" maxlength="30"><input class="n" data-f="cost" type="number" min="1" step="1" value="${r.cost}" aria-label="Cost in points"><button data-del aria-label="Delete ${esc(r.name)}">✕</button></div>`).join('');
-  $('payAdult').disabled=avail()<S.rate;$('sName').value=S.kid;$('sRate').value=S.rate;$('sMax').value=S.weekCap==null?10:S.weekCap;
+  $('payAdult').disabled=freePaws()<S.rate;$('sName').value=S.kid;$('sRate').value=S.rate;$('sMax').value=S.weekCap==null?10:S.weekCap;
   rateNote();
   $('syncNote').textContent=remoteReady?'Saved online for this page, so it shows the same on every device you open it on. Copy a backup now and then too.':'Saved in this browser only. Copy a backup now and then, or to move to another device.';
 }
@@ -1327,7 +1458,7 @@ function bindEditor(box,list,blank){
     const row=e.target.closest('[data-id]');const it=list().find(x=>x.id===row?.dataset.id);if(!it)return;
     const f=e.target.dataset.f;if(!f)return;let v=e.target.value;
     if(f==='pts'||f==='cost')v=Math.max(0,Math.round(+v||0));
-    it[f]=v;save(1);rateNote();if(f==='unit')renderParent(true);
+    it[f]=v;if(f==='cost'&&it.saved>v)it.saved=v;save(1);rateNote();if(f==='unit')renderParent(true);
   });
   box.addEventListener('click',e=>{
     if(!e.target.closest('[data-del]'))return;
@@ -1365,14 +1496,54 @@ $('addRw').onclick=()=>{S.rewards.push({id:uid(),icon:'🎁',name:'New reward',c
 $('sName').oninput=e=>{S.kid=e.target.value;save(1)};
 $('sMax').oninput=e=>{const v=+e.target.value;if(e.target.value===''||!(v>=0))return;S.weekCap=Math.round(v*100)/100;save(1);rateNote()};
 $('sRate').oninput=e=>{const v=Math.round(+e.target.value);if(v>=1){S.rate=v;save(1);rateNote()}};
+function bonusEntry(which,p,why){
+  return {id:uid(),t:Date.now(),type:'bonus',name:why||(p>0?'Bonus points':'Points taken away'),
+    icon:p>0?'🌟':'⚠️',pts:which==='kitty'?0:p,kittyPts:which==='paw'?0:p,status:'ok'};
+}
 $('bGo').onclick=()=>{
   const p=+$('bPts').value,which=$('bonusWallet').value;
   if(KID||!Number.isSafeInteger(p)||!p)return;
-  const pts=which==='kitty'?0:p,kittyPts=which==='paw'?0:p;
-  if(p<0&&((pts&&avail()+pts<0)||(kittyPts&&cafeNow().left+kittyPts<0))){toast('Not enough points in that balance');return}
-  remember();S.log.unshift({id:uid(),t:Date.now(),type:'bonus',name:$('bWhy').value.trim()||(p>0?'Bonus points':'Points taken away'),icon:p>0?'🌟':'⚠️',pts,kittyPts,status:'ok'});
+  const entry=bonusEntry(which,p,$('bWhy').value.trim());
+  if(p<0&&((entry.pts&&freePaws()+p<0)||(entry.kittyPts&&cafeNow().left+p<0))){toast('Not enough unallocated points');return}
+  remember();S.log.unshift(entry);
   $('bPts').value='';$('bWhy').value='';save();renderParent(true);toast(`${p>0?'+':''}${num(p)} ${which==='both'?'to each balance':which+' points'}`,true);
 };
+const canGift=()=>!KID&&(localMode||(F.ready&&F.state==='on'));
+function giftRows(){
+  const first=rewardList();
+  const extra=S.rewards.filter(r=>!first.includes(r));
+  const primary=[...first,...extra.filter(r=>r.saved)];
+  return {rows:[...primary,...extra.filter(r=>!r.saved)],primaryCount:primary.length};
+}
+const gifts=KID?null:mountGifts({
+  fmt:num,close:closeParent,
+  read:()=>({name:S.kid.trim(),kitty:cafeNow().left,paw:avail(),available:canGift(),...giftRows()}),
+  award(which,n){
+    if(!canGift()||!Number.isSafeInteger(n)||n<=0)return;
+    const entry=bonusEntry(which,n);
+    undoSnap=null;$('toast').classList.remove('on');
+    S.log.unshift(entry);save();
+    return {id:entry.id,cafe:F.cafe,step:past.at(-1)};
+  },
+  reverse({id,cafe,step}){
+    if(!canGift()||cafe!==F.cafe)return 'Reopen the same café to undo this gift.';
+    const entry=S.log.find(e=>e.id===id&&e.type==='bonus');
+    if(!entry)return 'This gift has already been removed.';
+    if((entry.pts&&entry.pts>freePaws())||(entry.kittyPts&&entry.kittyPts>cafeNow().left))return 'Some points were spent or set aside. Release them first.';
+    if(localMode&&step&&step===past.at(-1)){rewind();return}
+    S.log=S.log.filter(e=>e.id!==id);S.gone.push(id);save();
+  },
+  allocate(values){
+    if(!canGift())return false;
+    const {rows}=giftRows();
+    if(values.length!==rows.length||values.some((v,i)=>!Number.isSafeInteger(v)||v<0||v>rows[i].cost)||values.reduce((a,b)=>a+b,0)>avail())return false;
+    rows.forEach((r,i)=>{if(values[i])r.saved=values[i];else delete r.saved});
+    save(1);return true;
+  }
+});
+if(!KID){
+  $('givePoints').onclick=$('settingsGift').onclick=()=>gifts.open();
+}
 $('copyBk').onclick=async()=>{
   const txt=JSON.stringify(S);
   try{await navigator.clipboard.writeText(txt);toast('Backup copied. Paste it somewhere safe.')}
@@ -1563,6 +1734,7 @@ async function famSignedIn(){
 }
 function renderFam(){
   if(!F.cfg)return;
+  gifts?.preview();
   $('famBox').hidden=false;
   const st={off:'Sign in with Google so you and another grown-up see and change the same points, on any phone.',
     loading:'Connecting…',looking:'Looking for your cafe…',
@@ -1625,7 +1797,7 @@ const ST={new:'Sent to your grown-ups 💌',seen:'Your grown-ups saw this ♡',s
 // aims for). The grown-ups' app turns them into log entries and the goal (kidAbsorb), working out the
 // points itself, so nothing she writes can set her balance.
 function kidSummary(){
-  const g=S.rewards.find(r=>r.id===S.goal),pick=({id,name,icon,cost,img,first})=>({id,name,icon,cost,img:okPic(img)?img:undefined,first});
+  const g=S.rewards.find(r=>r.id===S.goal),pick=({id,name,icon,cost,img,first,saved})=>({id,name,icon,cost,saved,img:okPic(img)?img:undefined,first});
   return JSON.parse(JSON.stringify({cafe:F.cafe,kid:S.kid.trim(),bal:avail(),rate:Math.max(1,S.rate),life:lifetime(),step:STEP,kp:kpEarned(),closet:S.closet||{},
     goal:g?pick(g):null,queue:S.queue,rewards:S.rewards.map(pick),
     acts:S.acts.map(({id,icon,name,pts,unit,tiers})=>({id,icon,name,pts,unit,tiers:tiersOf({unit,tiers}).length?tiersOf({unit,tiers}):undefined})),
@@ -1634,8 +1806,28 @@ function kidSummary(){
     note:S.note&&S.note.text?{text:S.note.text,sticker:S.note.sticker||'',t:S.note.t||0}:null,
     recent:S.log.filter(e=>e.status==='ok'||(e.status==='pending'&&e.by==='her')).slice(0,15).map(({id,t,type,name,icon,qty,unit,pts,kittyPts,xp,status,by})=>({id,t,type,name,icon,qty,unit,pts,kittyPts,xp,status,by}))}));
 }
-function kidSchedule(){if(!S.kidKey||!F.ready)return;const j=JSON.stringify(kidSummary());if(j===K.last||j===K.next)return;K.next=j;clearTimeout(K.t);K.t=setTimeout(()=>{K.next='';kidPush(j)},900)}
-async function kidPush(j){if(!F.ready||!S.kidKey)return;try{await kdb().doc(S.kidKey).update({...JSON.parse(j),updatedAt:Date.now()});K.last=j}catch(e){}}
+function kidSchedule(){
+  if(!S.kidKey||!F.ready)return;
+  const j=JSON.stringify(kidSummary());
+  if(j===K.next)return;
+  clearTimeout(K.t);K.next='';
+  if(j===K.last&&!K.sending)return;
+  K.next=j;
+  K.t=setTimeout(()=>{K.next='';kidPush(j)},900);
+}
+async function kidPush(j){
+  const key=S.kidKey;
+  if(!F.ready||!key||j!==JSON.stringify(kidSummary()))return;
+  K.sending=j;
+  try{
+    await kdb().doc(key).update({...JSON.parse(j),updatedAt:Date.now()});
+    if(key===S.kidKey)K.last=j;
+  }catch(e){K.last=''}
+  finally{
+    if(K.sending===j)K.sending='';
+    if(F.ready&&S.kidKey===key&&j!==JSON.stringify(kidSummary()))kidSchedule();
+  }
+}
 function kidWatch(){
   if(K.key===(S.kidKey||''))return;
   if(K.unsub)K.unsub();K.unsub=null;K.key=S.kidKey||'';K.wishes=[];K.last='';K.pair=null;renderKidBox();
@@ -1840,13 +2032,15 @@ function renderKid(v){
   if(est.max!==Infinity)setWeek(est.weekUsed,est.max,rate);
   $('kidHello').textContent=`Hi ${K.name||'kitty'}! Here are your paw points. Keep it up!`;
   renderNote(v.note);renderCafe();
-  drawJar(goal,a);renderAim(goal,a,true);
+  const free=freePaws(v.rewards,a),progress=Math.max(0,free+(goal?.saved||0));
+  showPots(v.rewards,a);
+  drawJar(goal,progress);renderAim(goal,progress,true);
   if(localKid){
     $('aimPick').hidden=true;
     if(!goal){$('aimName').textContent='Your next prize';$('aimMsg').textContent='Ask a grown-up to set your goal.'}
   }
-  $('shop').innerHTML=(v.rewards||[]).slice().sort(byShop).map(r=>{const g=!!goal&&(goal.id?goal.id===r.id:goal.name===r.name),can=a>=r.cost;
-    return `<div class="rw${g?' goal':''}">${g?'<span class="tag">My prize</span>':''}${picOrIcon(r)}<h3>${esc(r.name)}</h3><span class="cost">${num(r.cost)} paw points</span><span class="need">${can?'You have enough! Ask a grown-up.':`${num(r.cost-a)} more paw points to go`}</span>${!localKid&&r.id?`<div class="row"><button class="ghost" data-aim="${esc(r.id)}" aria-pressed="${g}">${g?'★ My prize':'☆ Aim for this'}</button></div>`:''}</div>`}).join('');
+  $('shop').innerHTML=(v.rewards||[]).slice().sort(byShop).map(r=>{const g=!!goal&&(goal.id?goal.id===r.id:goal.name===r.name),usable=free+(r.saved||0),can=usable>=r.cost;
+    return `<div class="rw${g?' goal':''}">${g?'<span class="tag">My prize</span>':''}${picOrIcon(r)}<h3>${esc(r.name)}</h3><span class="cost">${num(r.cost)} paw points</span><span class="need">${can?'You have enough! Ask a grown-up.':`${num(r.cost-usable)} more paw points to go`}</span>${!localKid&&r.id?`<div class="row"><button class="ghost" data-aim="${esc(r.id)}" aria-pressed="${g}">${g?'★ My prize':'☆ Aim for this'}</button></div>`:''}</div>`}).join('');
 
   const can=!localKid&&est.cap>0&&Array.isArray(v.acts)&&v.acts.length>0;
   $('kSelf').hidden=!can;
@@ -2074,14 +2268,15 @@ if(localMode){
 if(window.LKC_FAMILY_AVAILABLE){
   const setup=new URLSearchParams(location.search).get('setup')==='family';
   if(!KID){
-    $('familyShortcut').hidden=false;
+    $('familySettings').hidden=false;
     $('familySettings').textContent=localMode?'Open family version':'Family settings';
     $('familySettings').onclick=()=>{
       if(localMode)return $('familyOpen').click();
       $('openParent').click();
       $('parent').scrollTop=0;
     };
-    if(setup||(!localMode&&!localStorage.getItem('lkc.cafe'))){
+    if(!localMode&&new URLSearchParams(location.search).has('give'))gifts.open();
+    else if(setup||(!localMode&&!localStorage.getItem('lkc.cafe'))){
       if(localMode)$('openParent').click();
       else $('familySettings').click();
     }

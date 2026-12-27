@@ -21,7 +21,8 @@ Open `index.html` with its scripts, fonts, styles, icons and manifest in the sam
 - The shop starts small. First comes a **$10 Roblox card** for 1,000 points, one full week at the weekly
   max. The **iPad** comes next at 40,000 paw points ($400 at the default rate).
 - In **Settings → Reward order**, add existing or new rewards and use the arrows to reorder them. **Give it** spends the current prize cost and advances to the next goal. Unspent paw points carry over.
-- **Give or take points** lets adults adjust kitty points, paw points or both. Both applies the full number to each balance. Use a negative number to deduct points.
+- Tap **Give points**, choose **Both**, **Kitty only** or **Paw only**, then pick an amount. Check the new balances and tap **Give**. Both gives the full amount to each. Tap **Undo** on the receipt to reverse a mistake. Corrections and notes are under Advanced in Settings.
+- **Split paw points** sets aside existing points. Enter the total to keep for each reward and tap **Save split**. With 350 paw points, saving 300 for Roblox and 30 for the iPad leaves 20 free. The current prize progress includes free points. Set a saved amount to 0 to release it.
 - Five smaller treats are also available. Stay up
   30 min late (200), Ice cream trip (300), Anime keychain (500), Anime book or manga (1,100) and Giant
   kitty plushie (3,000). Add, rename, reprice or delete any of them.
