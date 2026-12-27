@@ -5,7 +5,7 @@ from pathlib import Path
 
 root = Path(__file__).parent
 def read(name):
-    return (root / name).read_text(encoding="utf-8")
+    return (root / name.split('?')[0]).read_text(encoding="utf-8")
 def data(name, mime):
     return "data:" + mime + ";base64," + base64.b64encode((root/name).read_bytes()).decode()
 

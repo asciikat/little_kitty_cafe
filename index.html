@@ -214,6 +214,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 </style>
 <link rel="stylesheet" href="kitty.css">
 <link rel="stylesheet" href="cafe.css">
+<link rel="stylesheet" href="phone.css">
 <link rel="stylesheet" href="gifts.css?v=2">
 <style>
 .tools{flex-wrap:wrap}
@@ -297,6 +298,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
     <button id="playGo" aria-expanded="false" aria-controls="games"><i data-picnic="gamepad"></i>Playtime</button>
     <button id="shopGo"><i data-picnic="shop"></i>Kitty Café</button>
   </nav>
+  <button id="phoneGo" hidden></button>
   <div id="games" hidden></div>
   <nav id="modeBar" aria-label="More kitty activities" hidden>
     <button id="adventureGo"><i data-picnic="suitcase"></i><span>Kitty upgrades &amp; travel</span></button>
@@ -715,11 +717,12 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 <script src="room.js"></script>
 <script src="christmas.js"></script>
 <script src="adventures.js"></script>
-<script src="kitty.js"></script>
+<script src="kitty.js?v=phone"></script>
 <script src="gifts.js?v=2"></script>
-<script src="collection.js"></script>
+<script src="collection.js?v=phone"></script>
 <script src="garden.js"></script>
-<script src="cafe.js"></script>
+<script src="phone.js"></script>
+<script src="cafe.js?v=phone"></script>
 <script>
 {
 const familyPage=window.LKC_FIREBASE?.projectId==='littlekittycafe';
@@ -1082,7 +1085,7 @@ async function applyChanges(changes){
   if(localKid)return saveKidField('closet',c);
   S.closet=c;save();return true;
 }
-const renderCafe=mountCafe({kid:!!KID,read:cafeNow,apply:applyChanges,
+const renderCafe=mountCafe({name:()=>KID?K.name:S.kid,kid:!!KID,read:cafeNow,apply:applyChanges,
   dialog:message,pop:()=>open('upOv'),toast,celebrate:()=>boom()});
 
 // ---------- render ----------

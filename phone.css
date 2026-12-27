@@ -1,0 +1,47 @@
+#phoneGo{display:flex;margin:4px auto 14px;align-items:center;justify-content:center;gap:9px;width:94%;color:#522139;background:#ffe1ef;border:3px solid #522139;border-radius:17px;box-shadow:0 4px #522139;font:700 19px var(--pop);padding:6px}
+#phoneGo[hidden]{display:none}
+#phoneGo svg{width:36px;height:45px}
+#phoneGo small{font:800 14px Nunito,sans-serif;background:#fff4c9;border-radius:18px;padding:5px 10px}
+#kittyPhone{--line:#572038;--shell:#ff87ba;--sky:#c3adff;position:fixed;margin:auto;width:min(88vw,48vh,456px);width:min(88vw,48dvh,456px);max-width:none;max-height:none;aspect-ratio: .56;container-type:inline-size;border:0;padding:0;background:none;overflow:visible;color:var(--line);font-family:var(--pop);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#kittyPhone::backdrop{background:#351427b8;backdrop-filter:blur(5px)}
+#kittyPhone *{box-sizing:border-box}
+#kittyPhone button{color:inherit;font:650 5.4cqw/1.1 var(--pop);box-shadow:none;min-height:0;cursor:pointer;touch-action:manipulation;border:none;background:transparent;padding:0;transition:transform .12s}
+#kittyPhone button:active{transform:scale(.95)}
+#kittyPhone .ear{position:absolute;width:30%;height:24%;top:0;left:4%;border:1.25cqw solid var(--line);border-radius:22% 100% 0 70%;background:#ffcedb;box-shadow:inset 0 0 0 3.5cqw var(--shell)}
+#kittyPhone .ear.r{left:auto;right:4%;transform:scaleX(-1)}
+#kittyPhone .shell{position:absolute;inset:6% 0 0;border:1.4cqw solid var(--line);background:var(--shell);border-radius:14cqw;box-shadow:inset 0 1.3cqw #ffffff85,inset 0 -2cqw #80254a40,0 2cqw #51163566}
+#kittyPhone .shell:before{content:'';position:absolute;top:4%;left:40%;width:20%;height:1.8%;border-radius:9px;background:var(--line)}
+#kittyPhone .screen{position:absolute;inset:8% 4% 10%;border-radius:8cqw;border:1.1cqw solid var(--line);background:radial-gradient(circle at center,#ffffffaa .55cqw,transparent .7cqw) 0 0/9cqw 9cqw,linear-gradient(var(--sky),#fff1f7);overflow:hidden}
+#kittyPhone .closePhone{position:absolute;right:2%;top:-3%;width:13cqw;height:13cqw;border:1cqw solid var(--line);border-radius:50%;background:white;font-size:8cqw;z-index:2}
+#kittyPhone .heartKey{position:absolute;bottom:0;left:35%;width:30%;height:10%;display:grid;place-items:center}
+#kittyPhone .heartKey svg{height:12cqw}
+#kittyPhone .charm{position:absolute;right:-8%;top:19%;width:15%;transform:rotate(-9deg);pointer-events:none;filter:drop-shadow(0 .8cqw #52213944)}
+#kittyPhone .charm:before{display:block;content:'';width:5cqw;height:12cqw;border:1.2cqw solid #a35c29;border-radius:8cqw;margin:0 auto -3cqw;background:#ffe67e}
+#kittyPhone .charm svg{width:100%;height:19cqw}
+#kittyPhone .peek{height:39cqw;width:64cqw;margin:3cqw auto 0;overflow:hidden}
+#kittyPhone .peek svg{height:64cqw}
+#kittyPhone .title{margin:-3cqw auto 3cqw;position:relative;border:1cqw solid var(--line);background:#fffaf6;border-radius:10cqw;font:700 6cqw/1.15 var(--pop);text-align:center;width:92%;padding:2cqw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kittyPhone .apps{display:grid;grid-template-columns:1fr 1fr;gap:3cqw 5cqw;margin:0 5cqw}
+#kittyPhone .apps i{display:grid;place-items:center;background:var(--tile);border:1cqw solid var(--line);height:28cqw;border-radius:7cqw;box-shadow:0 1cqw var(--line),inset 0 1.3cqw #fffc;margin-bottom:2cqw}
+#kittyPhone .apps svg{width:21cqw;height:21cqw}
+#kittyPhone .page{padding:7cqw 4cqw;text-align:center;font:800 4.4cqw/1.25 Nunito,sans-serif}
+#kittyPhone .page .title{margin-bottom:5cqw;width:100%}
+#kittyPhone .card{padding:4cqw;background:#fffaf6;border:.85cqw solid var(--line);border-radius:6cqw;margin:3cqw 0;line-height:1.3}
+#kittyPhone .card svg{width:32cqw;height:32cqw;display:block;margin:auto}
+#kittyPhone .primary{display:block;width:96%;margin:4cqw auto;background:#a7f6d6;box-shadow:0 1cqw var(--line);border:1cqw solid var(--line);border-radius:10cqw;padding:2.6cqw 1cqw;font-size:6cqw}
+#kittyPhone .choices{display:flex;justify-content:space-evenly;margin:2cqw 0 4cqw}
+#kittyPhone .choices button{width:17cqw;height:15cqw;border:1cqw solid var(--line);border-radius:5cqw;background:white}
+#kittyPhone .choices [aria-pressed=true]{outline:1.2cqw solid white;box-shadow:0 0 0 2cqw #ae175d}
+#kittyPhone .choices svg{height:11cqw;width:11cqw}
+#kittyPhone .game{position:absolute;inset:0;background:#91dbff}
+#kittyPhone .game>svg{height:100%;width:100%;display:block}
+#kittyPhone .jump{position:absolute;bottom:4%;width:68%;left:16%;margin:0;font-size:8cqw}
+#kittyPhone .hint{position:absolute;bottom:19%;text-align:center;width:100%;font:900 4.5cqw Nunito,sans-serif;text-shadow:0 0 1cqw white,0 0 1cqw white;pointer-events:none}
+#kittyPhone .hud{position:absolute;top:3%;left:4%;right:4%;display:flex;justify-content:space-between;font:700 4.7cqw var(--pop)}
+#kittyPhone .hud>*{border:.8cqw solid var(--line);border-radius:7cqw;background:#fff9f3;padding:1cqw 2.6cqw}
+#kittyPhone .hud button{background:white;font-size:4.6cqw;width:12cqw;border:.8cqw solid var(--line)}
+#kittyPhone .hud button::before{content:'';display:block;margin:auto;width:4cqw;height:4.5cqw;border-inline:1.35cqw solid var(--line);box-sizing:border-box}
+#kittyPhone .hud button[aria-label="Resume"]::before{border:2.5cqw solid transparent;border-left:4cqw solid var(--line);margin-left:1.8cqw}
+#kittyPhone .hud button:disabled{opacity:.6}
+#kittyPhone .game .hint{color:var(--line);background:#fff9f3e8;width:max-content;left:50%;transform:translateX(-50%);padding:.4cqw 3cqw;border-radius:6cqw}
+@media(max-width:360px){#phoneGo{font-size:16px;gap:5px}#phoneGo small{font-size:12px}}

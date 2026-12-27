@@ -219,6 +219,15 @@
       +dot(252,269,9,pink,4.5)+dot(235,285,9,gold,4.5)
       +dot(268,285,9,'#ebd7ff',4.5)+dot(252,300,9,mint,4.5);
   }
+  function phone() {
+    const shell='var(--phone-case,#ff82b9)';
+    return p('M150 252Q141 198 179 234H221Q259 198 250 252Z',shell,6)
+      +rect(147,231,106,119,21,shell,6)+rect(156,239,33,33,10,pink,4)
+      +dot(166,249,5)+dot(179,261,5)+dot(179,249,4,white)
+      +dot(200,312,14,white,0,10)+dot(200,304,9,white)
+      +[[-16,296],[-6,287],[6,287],[16,296]].map(([x,y])=>dot(200+x,y,4.5,white,0,6)).join('')
+      +star(228,254,.62)+glint(169,323,.6);
+  }
   function ipad() {
     return rect(95,237,210,128,19,lilac,7)
       +p('M106 268Q104 247 121 247H241','none',5,'#fce6fc')
@@ -270,7 +279,7 @@
   }
   const paw=(x,y,on) => on.loaf?breadPaw(x,y):dot(x,y,22,white,6.8,24);
   function arms(on,action,pal) {
-    const held=on.ipad||on.boba||on.controller;
+    const held=on.phone||on.ipad||on.boba||on.controller;
     const outfit=on.jacket||on.gown||on.yukata||on.dress||on.skirt;
     const sleeve=on.jacket?pink:on.gown?'#55389f':on.dress?'#393047':on.yukata?'#455bcc':pal.fur;
     const rest=() => {
@@ -281,10 +290,10 @@
         +(on.loaf?breadPaw(169,321):'');
     };
     if (held) {
-      const reach=on.boba?151:on.controller?104:91;
+      const reach=on.phone?145:on.boba?151:on.controller?104:91;
       const arm=pair(p('M114 248Q76 264 93 301Q105 310 143 299',sleeve,7));
       const left=paw(reach,287,on),right=paw(400-reach,287,on);
-      const prop=on.ipad?move(0,-11,ipad()):on.controller?move(0,-9,controller()):boba();
+      const prop=on.phone?phone():on.ipad?move(0,-11,ipad()):on.controller?move(0,-9,controller()):boba();
       return arm+anim('held',prop+left+anim('tap',right));
     }
     if(on.mic)return rest()+p('M288 249Q334 263 307 294L276 285Z',sleeve,5)+mic()+paw(298,290,on);
@@ -315,7 +324,7 @@
     headset:[0,4,400,235,headset],shades:[83,101,234,106,shades],
     jacket:[52,204,296,152,jacket],bunny:[3,0,394,244,bunny],
     skirt:[78,248,244,124,skirt],controller:[78,232,244,130,controller],
-    ipad:[80,221,240,160,ipad],boba:[125,153,150,220,boba],
+    phone:[136,207,128,155,phone],ipad:[80,221,240,160,ipad],boba:[125,153,150,220,boba],
     hair:[0,25,400,270,hair],mic:[224,157,153,213,mic],
     dress:[63,205,274,178,dress],beanie:[48,-5,304,170,beanie],
     scarf:[54,200,254,146,scarf],tiara:[98,-12,204,120,tiara],
@@ -333,7 +342,7 @@
   function cat(on={},action='') {
     if(!['game','sip','dance','sleep','fish','gift','happy','tablet'].includes(action))action='idle';
     // During special actions hands are free and the expression remains visible.
-    if(['sleep','gift'].includes(action)) on={...on,shades:0,controller:0,boba:0,mic:0,ipad:0};
+    if(['sleep','gift'].includes(action)) on={...on,shades:0,controller:0,boba:0,mic:0,ipad:0,phone:0};
     if(action==='fish'||action==='game') on={...on,shades:0};
     const pal=palette(on);
     let apparel='';
@@ -347,7 +356,7 @@
       +(action==='sleep'?anim('doze',dot(226,165,16,'#a1e9ffdb',3)+dot(231,159,4,white)):'')
       +(on.shades?shades():'')+(on.hair?hairBows():'')
       +(hat?icons[hat][4]():'')+(on.toast===1?toast():'');
-    const prop=on.boba||on.ipad||on.controller||on.mic;
+    const prop=on.phone||on.boba||on.ipad||on.controller||on.mic;
     const hands=arms(on,action,pal);
     const kitten=tail(pal)+(on.wings?wings():'')+body(pal,on.loaf)+apparel
       +(prop?'':hands)+neck+anim('head',head)+(prop?hands:'')

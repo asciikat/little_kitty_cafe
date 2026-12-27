@@ -10,6 +10,7 @@ window.Collection = (() => {
   add('face','shades','Shades',100,'A little superstar energy.');
   add('top','jacket','Varsity jacket',150,'Mint green with strawberry sleeves.');
   add('hand','controller','Controller',300,'Unlock a victory jump in Playtime.');
+  add('hand','phone','Kitty Phone',1000,'Includes Boba Kitty Run! Tap your phone to play, collect trophies and style your case.');
   add('hand','ipad','Strawberry iPad',500,'Tap the screen with tiny paws.');
   add('head','bunny','Bunny hat',180,'Two extra ears for the cosiest days.');
   add('hand','boba','Boba tea',120,'Sip a strawberry treat in Playtime.');
@@ -109,7 +110,7 @@ window.Collection = (() => {
     return {x:clamp(x,p.w/2,1080-p.w/2),y:clamp(y,floor?Math.max(382,p.h):p.h,wall?372:500)};
   }
   // Filter out unknown items, invalid adjustments and any attempt to save purchases as a preset.
-  function change(c,{look,on,get,t,x,y,outfit,sell,target},earned) {
+  function change(c,{look,on,get,t,x,y,outfit,sell,target,best,won,skin,wall,charm},earned) {
     const old=c?.[look]||{};
     const m=Math.max(Math.min(Date.now(),+t||Date.now()),(old.m||0)+1);
     if(typeof look==='string'&&look.startsWith('advent')){
@@ -119,6 +120,13 @@ window.Collection = (() => {
       const next={...c,[look]:{got:m,m}};
       if(day===25&&!owned(next,'buddykoala'))next.buddykoala={got:m,m,on:0};
       return next;
+    }
+    if(look==='phoneStats'){
+      if(!owned(c,'phone'))return null;
+      const pick=(value,prior)=>[0,1,2].includes(value)?value:prior||0;
+      const score=Number.isInteger(best)&&best>=0&&best<=36?best:0;
+      return {...c,phoneStats:{m,best:Math.max(score,old.best||0),won:!!old.won||won===true,
+        skin:pick(skin,old.skin),wall:pick(wall,old.wall),charm:pick(charm,old.charm)}};
     }
     if(look==='savings'){
       const item=byId(target);

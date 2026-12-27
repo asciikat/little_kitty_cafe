@@ -1,5 +1,5 @@
 // All UI-only choices (the shop tab, previews and animation frames) stay off the ledger.
-window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
+window.mountCafe=function({name,kid,read,apply,dialog,pop,toast,celebrate}) {
   const $=id=>document.getElementById(id);
   const {byId,all,clothes,isClothes,wearing,owned,position}=Collection;
   const money=n=>Math.max(n,0).toLocaleString('en-US');
@@ -26,6 +26,7 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
   document.querySelectorAll('[data-picnic]').forEach(el=>el.innerHTML=icon(el.dataset.picnic));
   const advancedItem=l=>l.permanent||l.requires;
   const productIcon=l=>advancedItem(l)?Adventures.icon(l):isClothes(l)?KittyArt.icon(l.id):RoomArt.item(l.id,'icon');
+  const phone=mountPhone({name,read,apply,icon,ask:()=>ask(byId('phone'))});
   const filterButton=(id,label,current)=>`<button data-filter="${id}" aria-pressed="${id===current}">${label}</button>`;
   let mode='room',filter='all',action='',actionTimer,move=null,night=false,garden=false;
   let entry=null,drag=null;
@@ -188,6 +189,7 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
     const p=e.target.closest('button');
     if(!p)return;
     const id=p.dataset.piece;
+    if(p.id==='kit'&&wearing(read().c).phone&&!wearing(read().c).japan)return phone.open();
     if(p.id==='kit')discover('jpFireworks');
     if(id==='lamp'||id==='lights')switchLight();
     else react(({bed:'sleep',blanket:'sleep',pillow:'sleep',gift:'gift',fish:'fish',desk:'game',plush:'dance'})[id]);
@@ -295,7 +297,7 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
       homes?[['all','Homes'],['owned','My things']]:[['all','Room shop'],['owned','My things']];
     $('filters').innerHTML=filters.map(([id,label])=>filterButton(id,label,filter)).join('');
     let list=all.filter(l=>advanced?(!l.souvenir||owned(c,l.id))&&l.slot===(filter==='all'?'style':filter)&&(!l.requires||owned(c,l.requires)):sell?!l.permanent&&owned(c,l.id):advancedItem(l)?false:closet?isClothes(l):shop?l.slot!=='home':l.slot===mode);
-    if(shop)list=[...list.filter(l=>l.slot==='room'),...list.filter(isClothes)];
+    if(shop)list=[...list.filter(l=>l.slot==='room'),...list.filter(isClothes)].sort((a,b)=>(b.id==='phone')-(a.id==='phone'));
     if(sell)list.sort((a,b)=>Number(Collection.resale(b,c)>b.pts)-Number(Collection.resale(a,c)>a.pts));
     if(filter==='wear')list=list.filter(l=>isClothes(l)&&l.slot!=='hand');
     if(filter==='hold')list=list.filter(l=>l.slot==='hand');
@@ -344,6 +346,7 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
   function render(){
     renderSavings(read());
     const state=read();
+    phone.refresh(state);
     for(const id of ['cafeKp','upKp']){
       $(id).innerHTML=icon('bow')+' '+money(state.left)+' kitty point'+(state.left===1?'':'s');
       $(id).hidden=!!state.off;
@@ -379,6 +382,10 @@ window.mountCafe=function({kid,read,apply,dialog,pop,toast,celebrate}) {
       if(now.left<l.pts||owned(now.c,l.id))return;
       move=null;
       if(await apply([{look:l.id,on:1,get:1}])){
+        if(l.id==='phone'){
+          if($('upOv').classList.contains('on'))$('upOv').querySelector('[data-close]').click();
+          phone.open();
+        }
         if(l.slot==='trip'){if($('upOv').classList.contains('on'))$('upOv').querySelector('[data-close]').click();react('happy');$('scene').scrollIntoView({block:'center'})}
         celebrate();toast(l.name+' added to My things!');
       }

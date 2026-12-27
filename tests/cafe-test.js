@@ -23,8 +23,8 @@ await up(P);
 check('past points count: XP after the max and bonus, not pending or spent',/ 250 kitty points/.test(await kp(P)),await kp(P));
 check('the label at the top says the same',(await P.textContent('#cafeKp'))===(await kp(P)));
 const names=await P.$$eval('#ups [data-look] .itemName',x=>x.map(y=>y.textContent));
-check('all four original upgrades and 18 new ones, none owned',names.length===22&&
-  ['Sparkly eyes','Loaf mode','Toast','Firework yukata'].every(n=>names.includes(n))&&!(await P.$('#ups [data-wear]')));
+check('23 closet items including the phone, none owned',names.length===23&&
+  ['Kitty Phone','Sparkly eyes','Loaf mode','Toast','Firework yukata'].every(n=>names.includes(n))&&!(await P.$('#ups [data-wear]')));
 await P.click('[data-get=yukata]');
 check('too dear: can preview, shows missing points and no purchase action',
   await P.isVisible('#msgIc .tryPet')&&/250 more kitty points/.test(await P.textContent('#msgB'))&&
@@ -41,7 +41,7 @@ check('the kitty in the cafe wears it',(await P.$eval('#kit',x=>x.innerHTML))===
 await wear(P,'toast',2);check('full change when she wants it',await on(P)==='toast2');
 await wear(P,'toast',2);check('tap again takes it off',await on(P)==='');
 check('nothing else in the closet can be had with 50',
-  await P.$$eval('#ups [data-get]',b=>b.length===21&&b.every(x=>x.closest('.tile').classList.contains('costly'))));
+  await P.$$eval('#ups [data-get]',b=>b.length===22&&b.every(x=>x.closest('.tile').classList.contains('costly'))));
 await shut(P);await log(P,'[data-act=b7]',1);await log(P,'[data-act=b7]',.5);
 await up(P);check('earning adds the same number of kitty points',/ 200 kitty points/.test(await kp(P)),await kp(P));
 await get(P,'loaf');await wear(P,'loaf',2);await wear(P,'toast',2);
