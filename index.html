@@ -217,6 +217,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 <link rel="stylesheet" href="phone.css?v=2">
 <link rel="stylesheet" href="bakery.css">
 <link rel="stylesheet" href="gifts.css?v=2">
+<link rel="stylesheet" href="family-home.css">
 <style>
 .tools{flex-wrap:wrap}
 #undoCafe{padding:5px 9px;font-size:15px;min-height:34px}
@@ -388,7 +389,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
   <div class="grid" id="wishes"></div>
 </div></section>
 
-<section class="band"><div class="wrap cols">
+<section class="band" id="historyBand"><div class="wrap cols">
   <div><h2 id="histT">History</h2><ul class="list" id="hist"></ul></div>
   <div class="po"><h2>So far</h2><div class="stats" id="week"></div></div>
 </div></section>
@@ -652,7 +653,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
     </div>
   </div>
 
-  <div class="pp">
+  <div class="pp" id="activityPanel">
     <h2>Activities and points</h2>
     <div class="set"><label>Most she can earn in a week ($)<input id="sMax" type="number" min="0" step="1" inputmode="decimal"></label></div>
     <p class="note" style="margin:0" id="maxNote"></p>
@@ -693,7 +694,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
     <button class="ghost" id="addRw">Add reward</button>
   </div>
 
-  <div class="pp">
+  <div class="pp" id="basicsPanel">
     <h2>Basics</h2>
     <div class="set">
       <label>Kid's name<input id="sName" maxlength="30"></label>
@@ -720,6 +721,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 <script src="adventures.js"></script>
 <script src="kitty.js?v=phone"></script>
 <script src="gifts.js?v=2"></script>
+<script src="family-home.js"></script>
 <script src="collection.js?v=bake"></script>
 <script src="garden.js"></script>
 <script src="bakery.js"></script>
@@ -858,6 +860,7 @@ function rememberedView(){
 let KID=localMode?(localKid?'local':''):(new URLSearchParams(location.search).get('kid')||'').replace(/[^A-Za-z0-9]/g,'');
 if(KID==='ipad')KID=rememberedView()||'ipad';
 if(KID)document.body.classList.add('kid');
+let familyHome;
 const K={key:'',unsub:null,wishes:[],last:'',t:0,icon:'🧸',v:null,nStk:'🌟',busy:false,noteNew:0};
 const F={cfg:window.LKC_FIREBASE,auth:null,user:null,ref:null,unsub:null,ready:false,t:0,members:[],cafe:null,state:'off'};
 S.gone=S.gone||[];
@@ -1695,7 +1698,7 @@ function behind(r){
   return S.log.some(e=>{const o=rl.get(e.id);return o?(e.m||e.t)>(o.m||o.t):!rg.has(e.id)})||(S.gone||[]).some(x=>!rg.has(x))||Object.entries(S.closet||{}).some(([k,x])=>(x.m||0)>(((r.closet||{})[k]||{}).m||0))||(S.cfgAt||0)>(r.cfgAt||0);
 }
 const me=()=>(F.user&&F.user.email||'').toLowerCase();
-function pill(t){$('cloud').hidden=!t;$('cloud').textContent=t||''}
+function pill(t){$('cloud').hidden=!t;$('cloud').textContent=t||'';familyHome?.()}
 function famSchedule(){clearTimeout(F.t);pill('Saving…');F.t=setTimeout(famPush,700)}
 async function famPush(){
   if(!F.ready)return;
@@ -1720,7 +1723,7 @@ async function famFind(){
     if(q.empty)return null;
     const n=d=>((d.data().members||[]).length*1e4)+(((d.data().state||{}).log)||[]).length;
     return q.docs.sort((x,y)=>n(y)-n(x))[0].id;
-  }catch(e){return null}
+  }catch(e){throw e}
 }
 async function famConnect(id){
   const joining=localStorage.getItem('lkc.cafe')!==id;
@@ -1752,11 +1755,14 @@ async function famStart(){
 }
 async function famSignedIn(){
   F.state='looking';renderFam();
-  const id=await famFind();
-  if(id){try{await famConnect(id);return}catch(e){}}
+  try{
+    const id=await famFind();
+    if(id){await famConnect(id);return}
+  }catch(e){F.state='err';renderFam();return}
   F.state='none';renderFam();
 }
 function renderFam(){
+  familyHome?.();
   if(!F.cfg)return;
   gifts?.preview();
   $('famBox').hidden=false;
@@ -1987,6 +1993,7 @@ async function wishEdit(key,fn){
   save();
 }
 function renderWishes(list){
+  familyHome?.();
   if(localMode)K.wishes=S.ideas||[];
   const kid=!!KID,w=list||K.wishes||[];
   $('ideaLabel').textContent=kid?'My ideas':'Ideas ('+w.length+')';
@@ -2284,6 +2291,15 @@ $('wishKind').onchange=()=>{
   $('wIcons').querySelector(gift?'[data-wi="🎮"]':'[data-wi="🐱"]').click();
 };
 $('wishKind').onchange();
+if(familyPage&&!KID){
+  familyHome=mountFamilyHome({
+    give:()=>$('givePoints').click(),fmt:num,money:cash$,
+    read:()=>({connected:F.ready&&F.state==='on',state:F.state,email:F.user?.email||'',
+      name:S.kid.trim(),paws:avail(),kitty:cafeNow().left,paired:!!S.kidKey,
+      pending:S.log.filter(e=>e.status==='pending').length,ideas:K.wishes.filter(w=>w.status==='new').length,
+      activities:S.acts.slice(0,3).map(a=>a.name).join(' · '),goal:rewardList()[0]?.name})
+  });
+}
 if(localMode){
   if(!localKid && window.LKC_FAMILY_AVAILABLE){
     $('familyEntry').hidden=false;
@@ -2375,7 +2391,8 @@ if(window.LKC_FAMILY_AVAILABLE){
       $('openParent').click();
       $('parent').scrollTop=0;
     };
-    if(!localMode&&new URLSearchParams(location.search).has('give'))$('givePoints').click();
+    if(familyHome)familyHome();
+    else if(!localMode&&new URLSearchParams(location.search).has('give'))$('givePoints').click();
     else if(setup||(!localMode&&!localStorage.getItem('lkc.cafe'))){
       if(localMode)$('openParent').click();
       else $('familySettings').click();

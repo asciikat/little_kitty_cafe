@@ -1,0 +1,51 @@
+/* Only the adult shared café has data-family. The game and local mode keep their layout. */
+body[data-family]:not([data-family=full]) :is(.mast,#familyShortcut,.den),
+body[data-family=home] main,
+body[data-family]:not([data-family=full]) main>.blocks,
+body[data-family]:not([data-family=full]):not([data-family=rewards]) #shopBand,
+body[data-family]:not([data-family=full]):not([data-family=history]) #historyBand,
+body[data-family]:not([data-family=full]):not([data-family=ideas]) #wishBand,
+body[data-family]:not([data-family=full]):not([data-family=activities]):not([data-family=rewards]) main>.band:first-child,
+body[data-family]:not([data-family=full]) main>.band:first-child>.wrap>:not(.do,.hero),
+body[data-family=activities] main .hero, body[data-family=rewards] main .do,
+body[data-family] #parent :is(.familyHide,#settingsGift),
+body[data-family=full] #familyShortcut {display:none!important}
+#familyHome,#familyMenu{width:min(94%,510px);margin:0 auto;color:#51203b;font:700 16px/1.3 Nunito,system-ui,sans-serif}
+#familyHome header,#familyReturn,#familyHome .fWelcome,#familyHome .fFoot,#familyMenu button{display:flex;align-items:center;justify-content:space-between;gap:9px}
+#familyHome header{padding:15px 2px;font:650 20px var(--pop)}
+#familySync{font:800 14px Nunito,sans-serif;color:#106046;background:#d7ffed;border-radius:18px;padding:5px 10px}
+#familySync:empty{display:none}
+#familyHome h1{margin:0;font:700 clamp(25px,6vw,33px)/1.06 var(--pop);overflow-wrap:anywhere}
+#familyHome .fCat{width:108px;flex:none}
+#familyHome .fCat svg{display:block;width:100%}
+#familyDesk,#familyGate{padding:14px;border:3px solid #51203b;border-radius:26px;background:#fffaf4;box-shadow:0 5px #51203b;margin-bottom:26px}
+#familyHome .fWelcome{margin:0 3px -3px}
+#familyHome .fWallet{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#familyHome .fWallet div{background:#fff0b4;padding:12px 4px;border-radius:16px;text-align:center;min-width:0;font-size:15px;overflow-wrap:anywhere}
+#familyHome .fWallet div+div{background:#e8dbff}
+#familyHome .fWallet strong{display:block;font:700 30px var(--pop)}
+#familyHome small{display:block;font:700 14px/1.25 Nunito,sans-serif;color:#68445d;margin-top:2px}
+#familyHome button,#familyMenu button{font:650 18px/1.15 var(--pop);padding:12px;min-height:48px;box-shadow:none}
+#familyHome #familyGive,#gateMain{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#b1165a;color:white;border:2px solid #75103f;border-radius:18px;box-shadow:0 4px #75103f;margin:14px auto 18px;font-size:22px}
+#familyGive svg{width:31px;height:31px}
+#familyHome .fList,#familyMenu{display:grid;gap:9px}
+#familyHome .fList button,#familyMenu button{display:flex;align-items:center;gap:12px;text-align:left;background:white;color:inherit;border:2px solid #e7cdd9;border-radius:16px;padding:10px}
+#familyHome .fList button b{margin-left:auto;font-size:28px}
+#familyHome .fList button span{overflow-wrap:anywhere}
+#familyHome .fList i{width:42px;height:42px;display:grid;place-items:center;background:#e5f8f2;border-radius:13px;flex:none}
+#familyHome .fList svg{width:36px;height:36px}
+#familyHome .fFoot{margin-top:14px}
+#familyHome .fFoot button,#familyReturn button:first-child{background:#ffe4f0;color:inherit;border:2px solid #d9acca;font-size:16px;flex:1;padding:10px 4px}
+#familyGate{text-align:center;overflow-wrap:anywhere}
+#familyGate .fCat{width:155px;margin:10px auto 16px}
+#familyGate .ghost{display:block;margin:12px auto;width:100%}
+#familyHome [hidden],#familyMenu[hidden]{display:none!important}
+#familyReturn{margin-bottom:16px}
+#familyMenu{width:100%;margin-top:18px}
+#familyMenu button{padding:16px}
+body[data-family] #parent:not(.giving) .wrap{max-width:640px}
+body[data-family] #parent #pT{font-size:25px}
+body[data-family] #basicsPanel summary{padding:14px 0;cursor:pointer}
+body[data-family] #basicsPanel details>*{margin:10px 0}
+body[data-family] #parent .pp{overflow-wrap:anywhere}
+#familySync[data-alert=true]{background:#ffe4c0;color:#85340b}

@@ -75,7 +75,7 @@ const localApp=(ctx,shared=true)=>ctx.route(/^https?:/,route=>{
   if(url.pathname==='/blank')return route.fulfill({contentType:'text/html',body:'<title>Seed</title>'});
   const name=url.pathname.slice(1);
   if(!/^([\w.-]+\.(js|css|webmanifest)|index\.html|icons\/[\w.-]+\.png|fonts\/[\w.-]+\.(?:ttf|woff2?))$/.test(name))return route.abort();
-  if(name==='firebase-config.js')return route.fulfill({contentType:'text/javascript',body:shared?'window.LKC_FIREBASE={projectId:"test"};':''});
+  if(name==='firebase-config.js'&&!new URL(route.request().frame().url()).searchParams.has('family'))return route.fulfill({contentType:'text/javascript',body:shared?'window.LKC_FIREBASE={projectId:"test"};':''});
   const file=path.resolve(__dirname,'..',name);
   return exists(file)?route.fulfill({path:file}):route.abort();
 });

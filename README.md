@@ -43,11 +43,11 @@ Open `index.html` with its scripts, fonts, styles, icons and manifest in the sam
 The main page stays local. Use Grown-ups → **Open family version** on a trusted phone to copy the current save once. Bookmark the family URL with `?family=1`. The local and family saves then progress separately. Daily quests and local PIN controls remain on the original page.
 
 1. For the dedicated littlekittycafe project, enable Google and Anonymous authentication, authorise asciikat.github.io and publish the complete firestore.rules in Firestore. Never publish these rules over a project shared with other apps.
-2. On your phone: Settings → **Sign in with Google** → **Start our cafe from this device**. Your
-   points and history become the shared cafe.
-3. Add the other grown-up's Google email, tap **Copy invite link** and send it to them.
-4. They open the link, tap Settings → **Sign in with Google** with that email. Their phone switches
-   to the shared cafe (anything they had tried on their own is kept aside, not mixed in).
+2. Open [Family home](https://asciikat.github.io/little_kitty_cafe/?family=1) and choose **Sign in with Google**. If this is your first family café, choose **Start a new family café**. If you already have one, check the account before creating another.
+3. Open **Family settings → Grown-ups**. Enter the other grown-up’s Google email, tap **Allow access**, then **Copy invite link** and send it to them.
+4. They open the link and sign in with that email.
+
+Bookmark Family home on both phones. Tap **Give points** for a bonus, **Log an activity** for regular tasks, or **History** to check entries. **Family settings → Her iPad & notes** handles pairing. **Full café** opens the game.
 
 From then on every change shows on both phones within a second or two. If you both log something at
 the same moment, both entries are kept; a removed entry is removed for both; settings follow
@@ -58,15 +58,15 @@ The shared version uses the whole app folder on an authorised HTTPS origin. Keep
 
 ## Her own view and wish list
 
-Once the cafe is shared, Settings → **Her own view** → **Make her link** gives a private link
+Once the cafe is shared, Family settings → **Her iPad & notes** → **Show QR code** gives a private link
 (`…/little_kitty_cafe/?kid=…`) for her iPad or phone. Her page shows her paw points and what they're worth, the
 kitty jar and bar, the treats and what she did, plus:
 
 - **What did you do today?** She taps what she did. The automatic allowance starts at zero
-  (change it in Settings → Her own view, or 0 to turn it off). Anything bigger, like a 3-hour bike
+  (change it in Family settings → Her iPad & notes, or 0 to turn it off). Anything bigger, like a 3-hour bike
   ride, shows on your phone as "Not counted yet" until you tap **Count it** in History.
 - **Aim for this** on any treat picks the prize she's saving for (you can still star one too).
-- **A note for you**: a sticker and a short note you write in Settings → Her own view.
+- **A note for you**: a sticker and a short note you write in Family settings → Her iPad & notes.
 - **Upgrades** for her kitty, which she gets and puts on by herself. The Sell tab offers 75% of the price back in kitty points.
 - **My wish list**, where she adds things she'd love with a picture and why.
 
