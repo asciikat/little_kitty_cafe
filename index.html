@@ -217,7 +217,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 <link rel="stylesheet" href="phone.css?v=2">
 <link rel="stylesheet" href="bakery.css">
 <link rel="stylesheet" href="gifts.css?v=2">
-<link rel="stylesheet" href="family-home.css">
+<link rel="stylesheet" href="family-home.css?v=2">
 <style>
 .tools{flex-wrap:wrap}
 #undoCafe{padding:5px 9px;font-size:15px;min-height:34px}
@@ -721,7 +721,7 @@ button.sm{min-height:38px;padding:4px 14px;font-size:15px;justify-self:start}
 <script src="adventures.js"></script>
 <script src="kitty.js?v=phone"></script>
 <script src="gifts.js?v=2"></script>
-<script src="family-home.js"></script>
+<script src="family-home.js?v=2"></script>
 <script src="collection.js?v=bake"></script>
 <script src="garden.js"></script>
 <script src="bakery.js"></script>
@@ -858,6 +858,7 @@ function rememberedView(){
   try{return localStorage.getItem(ipadKey)||''}catch{return ''}
 }
 let KID=localMode?(localKid?'local':''):(new URLSearchParams(location.search).get('kid')||'').replace(/[^A-Za-z0-9]/g,'');
+const previewOnly=KID==='preview'&&window.self!==window.top;
 if(KID==='ipad')KID=rememberedView()||'ipad';
 if(KID)document.body.classList.add('kid');
 let familyHome;
@@ -1713,7 +1714,7 @@ async function famPush(){
     if(full&&!F.full)toast('The shared cafe is full. Take a picture off a treat in Settings to make room.');F.full=full;
     clearTimeout(F.t);F.t=setTimeout(famPush,20000)}
 }
-function famStop(){F.ready=false;clearTimeout(F.t);if(F.unsub)F.unsub();F.unsub=null;F.ref=null;F.cafe=null;F.members=[];pill('')}
+function famStop(){K.unsub?.();K.unsub=null;K.key='';K.preview=null;K.wishes=[];F.ready=false;clearTimeout(F.t);if(F.unsub)F.unsub();F.unsub=null;F.ref=null;F.cafe=null;F.members=[];pill('')}
 async function famFind(){
   const db=firebase.firestore();
   const want=(location.hash.match(/^#cafe-([A-Za-z0-9]+)$/)||[])[1]||localStorage.getItem('lkc.cafe');
@@ -1860,11 +1861,12 @@ async function kidPush(j){
 }
 function kidWatch(){
   if(K.key===(S.kidKey||''))return;
-  if(K.unsub)K.unsub();K.unsub=null;K.key=S.kidKey||'';K.wishes=[];K.last='';K.pair=null;renderKidBox();
+  if(K.unsub)K.unsub();K.unsub=null;K.key=S.kidKey||'';K.wishes=[];K.last='';K.pair=null;K.preview=null;renderKidBox();
   if(!K.key){renderWishes();return}
   K.unsub=kdb().doc(K.key).onSnapshot(x=>{const d=x.exists?x.data():{};K.pair={paired:!!d.device,issued:d.issued?.toMillis?.()||Number(d.issued)||0};
+    K.preview=x.exists?d:null;
     K.wishes=d.wishes||[];renderWishes();renderKidBox();kidAbsorb(d)
-  },()=>{$('kidStatus').textContent='Could not check pairing. Refresh family settings.'});
+  },()=>{K.preview=null;familyHome?.();$('kidStatus').textContent='Could not check pairing. Refresh family settings.'});
 }
 // Turn what her page sent into the cafe: each claim becomes an entry with the fixed id 'c'+claim.id
 // (so two phones doing it at once make the same entry). Up to capOf() points a day count at once;
@@ -2160,6 +2162,7 @@ function renderKid(v){
 function renderNote(n){
   const has=!!(n&&n.text);$('noteCard').hidden=!has;if(!has)return;
   $('noteStk').textContent=n.sticker||'💌';$('noteTxt').textContent=n.text;$('noteWhen').textContent='From your grown-ups · '+ago(n.t||Date.now());
+  if(previewOnly){$('noteNew').hidden=true;return}
   let seen=0;try{seen=+localStorage.getItem('lkc.note.seen')||0}catch(e){}
   if((n.t||0)>seen){K.noteNew=n.t||1;try{localStorage.setItem('lkc.note.seen',String(n.t||1))}catch(e){}boom()}
   const fresh=K.noteNew===(n.t||1);$('noteNew').hidden=!fresh;$('noteCard').classList.toggle('fresh',fresh);
@@ -2294,6 +2297,7 @@ $('wishKind').onchange();
 if(familyPage&&!KID){
   familyHome=mountFamilyHome({
     give:()=>$('givePoints').click(),fmt:num,money:cash$,
+    snapshot:()=>S.kidKey?(K.key===S.kidKey&&K.preview?.cafe===F.cafe?K.preview:null):kidSummary(),
     read:()=>({connected:F.ready&&F.state==='on',state:F.state,email:F.user?.email||'',
       name:S.kid.trim(),paws:avail(),kitty:cafeNow().left,paired:!!S.kidKey,
       pending:S.log.filter(e=>e.status==='pending').length,ideas:K.wishes.filter(w=>w.status==='new').length,
@@ -2380,6 +2384,11 @@ if(localMode){
   addEventListener('storage',e=>{if(e.key===lockKey||e.key===KEY)location.reload()});
   addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
   render();
+}else if(previewOnly){
+  // Render the parent's copy without signing in, pairing or writing to the kid document.
+  K.key=KID;
+  document.body.inert=true;
+  window.displayKidCopy=data=>renderKid(data);
 }else if(KID)kidInit();else{render();famInit()}
 if(window.LKC_FAMILY_AVAILABLE){
   const setup=new URLSearchParams(location.search).get('setup')==='family';

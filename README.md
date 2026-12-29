@@ -47,7 +47,9 @@ The main page stays local. Use Grown-ups → **Open family version** on a truste
 3. Open **Family settings → Grown-ups**. Enter the other grown-up’s Google email, tap **Allow access**, then **Copy invite link** and send it to them.
 4. They open the link and sign in with that email.
 
-Bookmark Family home on both phones. Tap **Give points** for a bonus, **Log an activity** for regular tasks, or **History** to check entries. **Family settings → Her iPad & notes** handles pairing. **Full café** opens the game.
+Bookmark Family home on both phones. Tap **View kids’ screen** (or **View Sahara’s screen** when named Sahara) to see the shared child page. Scroll to check the bedroom, balances, prizes and wishes. The preview follows the same shared updates as the iPad. It does not stream the iPad display or show temporary menus, unsaved edits or game play. **Family home** returns to the parent controls. Opening the preview requires no new pairing.
+
+Tap **Give points** for a bonus, **Log an activity** for regular tasks, or **History** to check entries. **Family settings → Her iPad & notes** handles pairing. **Full café** opens the game.
 
 From then on every change shows on both phones within a second or two. If you both log something at
 the same moment, both entries are kept; a removed entry is removed for both; settings follow

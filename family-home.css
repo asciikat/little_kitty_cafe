@@ -49,3 +49,35 @@ body[data-family] #basicsPanel summary{padding:14px 0;cursor:pointer}
 body[data-family] #basicsPanel details>*{margin:10px 0}
 body[data-family] #parent .pp{overflow-wrap:anywhere}
 #familySync[data-alert=true]{background:#ffe4c0;color:#85340b}
+body[data-family=preview] main{display:none}
+#familyHome #familyView{width:100%;background:#bcf6e5;border:2px solid #427563;color:#244c40;margin-bottom:12px;overflow-wrap:anywhere}
+#familyHome .fList{grid-template-columns:repeat(2,minmax(0,1fr))}
+#familyHome .fList button{flex-direction:column;gap:4px;text-align:center;padding:8px 3px;font-size:17px}
+#familyHome .fList button b{display:none}
+#familyHome .fList button:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;justify-content:center;gap:10px}
+#familyHome .fList small{font-size:13px}
+#familyHome .fList i{width:34px;height:34px}
+#familyHome .fList svg{width:31px;height:31px}
+#familyHome #familyGive{margin:11px auto 14px}
+body[data-family=preview] #familyHome{width:100%;max-width:100%;height:100vh;height:100dvh;display:flex;flex-direction:column}
+body[data-family=preview] #familyHome header{display:none}
+body[data-family=preview] #familyReturn{margin:8px auto;width:min(94%,510px)}
+#kidPreview{display:flex;flex:1;min-height:0;flex-direction:column}
+#previewStatus{margin:0 0 8px;text-align:center}
+#kidPreview iframe{border:none;width:100%;flex:1;min-height:0;display:block}
+@media(max-height:740px){
+ #familyHome header{padding:6px 2px}
+ #familyDesk{padding:9px;margin-bottom:8px}
+ #familyHome .fCat{width:76px}
+ #familyHome .fWallet div{padding:5px 2px}
+ #familyHome .fList small{display:none}
+ #familyHome #hint-history[data-pending=true]{display:block}
+ #familyHome .fFoot{margin-top:8px}
+ #familyHome .fList button{padding:5px 2px;font-size:16px}
+}
+/* Keep the balances and quick actions together when a parent expands a section. */
+body[data-family]:not([data-family=home]) #familyDesk :is(.fWelcome,.fFoot,#familyGive,.fList i,.fList small){display:none}
+body[data-family]:not([data-family=home]) #familyDesk{margin-bottom:12px;padding:8px}
+body[data-family]:not([data-family=home]) #familyDesk .fWallet div{padding:4px}
+body[data-family]:not([data-family=home]) #familyDesk #familyView{margin:8px auto}
+#familyDesk .fList button[aria-pressed=true]{background:#ffe4f0;border-color:#ad165a}

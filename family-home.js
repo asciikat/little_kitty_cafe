@@ -1,6 +1,6 @@
 // A smaller entry point for the shared parent account. Actions stay in the
 // existing forms, so the child view and the points ledger have one owner.
-window.mountFamilyHome=function({read,give,fmt,money}){
+window.mountFamilyHome=function({read,give,fmt,money,snapshot}){
   const $=id=>document.getElementById(id);
   const host=document.createElement('section');
   host.id='familyHome';
@@ -20,6 +20,7 @@ window.mountFamilyHome=function({read,give,fmt,money}){
       <div class="fWallet"><div><span>🐾 Paw points</span><strong id="familyPaws"></strong><small id="familyValue"></small></div>
       <div><span>🐱 Kitty points</span><strong id="familyKitty"></strong><small>For the café</small></div></div>
       <button id="familyGive" data-family="give">Give points</button>
+      <button id="familyView" data-family="preview">View kids’ screen</button>
       <div class="fList">
         ${row('activities','list','Log an activity','Bike ride, drawing and more')}
         ${row('rewards','gift','Rewards','View savings or give a prize')}
@@ -28,7 +29,8 @@ window.mountFamilyHome=function({read,give,fmt,money}){
       </div>
       <div class="fFoot"><button data-family="settings">Family settings</button><button data-family="full">Full café</button></div>
     </div>
-    <div id="familyReturn" hidden><button data-family="home">‹ Family home</button><button data-family="give">Give points</button></div>`;
+    <div id="familyReturn" hidden><button data-family="home">‹ Family home</button><button data-family="give">Give points</button></div>
+    <div id="kidPreview" hidden><p role="status" id="previewStatus"></p></div>`;
   document.body.prepend(host);
   const face='<svg viewBox="0 0 400 263" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">'+KittyArt.portrait()+'</svg>';
   host.querySelectorAll('.fCat').forEach(el=>el.innerHTML=face);
@@ -76,13 +78,40 @@ window.mountFamilyHome=function({read,give,fmt,money}){
   const oldOpen=$('openParent').onclick;
   $('openParent').onclick=()=>{section();advanced.open=false;oldOpen()};
   let current='home',requested=new URLSearchParams(location.search).has('give');
+  let frame,shown;
+  function clearPreview(){
+    frame?.remove();frame=null;shown=null;
+    $('kidPreview').hidden=true;
+  }
+  function updatePreview(){
+    if(current!=='preview')return;
+    const data=snapshot();
+    $('kidPreview').hidden=false;
+    $('previewStatus').textContent=!data?'Waiting for the kids’ screen…':
+      data.device?'Kids’ screen · View only':'Preview · iPad not paired';
+    if(!data){frame?.remove();frame=null;shown=null;return}
+    if(!frame){
+      frame=document.createElement('iframe');
+      frame.title='Kids’ screen, view only';
+      frame.src=location.pathname+'?kid=preview';
+      frame.onload=()=>{if(frame?.contentWindow.displayKidCopy)updatePreview()};
+      $('kidPreview').append(frame);
+    }
+    if(frame.contentWindow.displayKidCopy&&shown!==data){
+      frame.contentWindow.displayKidCopy(JSON.parse(JSON.stringify(data)));
+      shown=data;
+    }
+  }
   function navigate(key){
     if(key==='give')return give();
     if(key==='settings')return $('openParent').click();
+    clearPreview();
     current=key;
+    updatePreview();
     document.body.dataset.family=key;
     $('familyReturn').hidden=key==='home';
-    $('familyDesk').hidden=key!=='home';
+    $('familyDesk').hidden=['preview','full'].includes(key);
+    for(const tab of host.querySelectorAll('.fList button'))tab.setAttribute('aria-pressed',String(tab.dataset.family===key));
     window.scrollTo(0,0);
   }
   host.onclick=e=>{
@@ -102,7 +131,7 @@ window.mountFamilyHome=function({read,give,fmt,money}){
     $('familyGate').hidden=connected;
     if(!connected){
       if(parent.classList.contains('on')){parent.classList.remove('on','giving');$('giftPanel').hidden=true}
-      current='home';document.body.dataset.family='home';
+      clearPreview();current='home';document.body.dataset.family='home';
       $('familyDesk').hidden=$('familyReturn').hidden=true;
       $('familySync').textContent='';
       const invite=location.hash.startsWith('#cafe-');
@@ -119,7 +148,9 @@ window.mountFamilyHome=function({read,give,fmt,money}){
       $('gateCreate').disabled=$('famStart').disabled;
       return;
     }
-    $('familyDesk').hidden=current!=='home';
+    $('familyDesk').hidden=['preview','full'].includes(current);
+    $('familyView').textContent=name?'View '+name+'’s screen':'View kids’ screen';
+    updatePreview();
     $('familySync').textContent=$('cloud').textContent||'Connected';
     $('familySync').dataset.alert=!['Shared ✓','Connected'].includes($('familySync').textContent);
     $('familyTitle').textContent=name?name+'’s points':'Family points';
@@ -128,6 +159,7 @@ window.mountFamilyHome=function({read,give,fmt,money}){
     $('familyKitty').textContent=fmt(kitty);
     $('hint-activities').textContent=activities||'Add activities in Family settings';
     $('hint-rewards').textContent=goal?'Saving for '+goal:'Choose or give a prize';
+    $('hint-history').dataset.pending=!!pending;
     $('hint-history').textContent=pending?pending+' waiting for approval':'Check recent points';
     $('hint-ideas').textContent=ideas?ideas+' new':'Read her wish list';
     $('hint-ideas').closest('button').hidden=!paired;
