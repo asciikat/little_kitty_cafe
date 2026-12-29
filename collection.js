@@ -70,8 +70,9 @@ window.Collection = (() => {
   },0);
   const sights=['jpLights','jpFireworks','jpDance'];
   all.push({id:'buddysakura',slot:'buddy',name:'Sakura charm',pts:0,permanent:true,souvenir:true});
+  all.push({id:'bakery',slot:'game',name:'Kitty Bakery',pts:500,permanent:true,requires:'phone'});
   const lookup=new Map(all.map(l=>[l.id,l]));
-  const isClothes=l=>!['room','home','style','buddy','trip'].includes(l.slot);
+  const isClothes=l=>!['game','room','home','style','buddy','trip'].includes(l.slot);
   const clothes=all.filter(isClothes);
   const byId=id=>lookup.get(id);
   const owned=(c,id)=>!!(c && c[id] && c[id].got);
@@ -110,7 +111,7 @@ window.Collection = (() => {
     return {x:clamp(x,p.w/2,1080-p.w/2),y:clamp(y,floor?Math.max(382,p.h):p.h,wall?372:500)};
   }
   // Filter out unknown items, invalid adjustments and any attempt to save purchases as a preset.
-  function change(c,{look,on,get,t,x,y,outfit,sell,target,best,won,skin,wall,charm},earned) {
+  function change(c,{look,on,get,t,x,y,outfit,sell,target,best,won,skin,wall,charm,stars,design},earned) {
     const old=c?.[look]||{};
     const m=Math.max(Math.min(Date.now(),+t||Date.now()),(old.m||0)+1);
     if(typeof look==='string'&&look.startsWith('advent')){
@@ -120,6 +121,14 @@ window.Collection = (() => {
       const next={...c,[look]:{got:m,m}};
       if(day===25&&!owned(next,'buddykoala'))next.buddykoala={got:m,m,on:0};
       return next;
+    }
+    if(look==='bakeryBook'){
+      if(!owned(c,'bakery')||!owned(c,'phone')||!Array.isArray(stars))return null;
+      const scores=Array.from({length:12},(_,i)=>Math.max(old.stars?.[i]||0,[1,2,3].includes(stars[i])?stars[i]:0));
+      const book={m,stars:scores};
+      const cake=typeof design==='string'&&/^[0-3]{1,3}:[0-3]:[0-5x]{5}$/.test(design)?design:old.design;
+      if(cake)book.design=cake;
+      return {...c,bakeryBook:book};
     }
     if(look==='phoneStats'){
       if(!owned(c,'phone'))return null;
@@ -149,6 +158,7 @@ window.Collection = (() => {
       return next;
     }
     const l=byId(look);
+    if(l?.slot==='game'&&(old.got||on))return null;
     if(l?.souvenir&&!old.got)return null;
     if(!l)return null;
     if(sell===true){

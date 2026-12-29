@@ -341,7 +341,8 @@ window.mountCafe=function({name,kid,read,apply,dialog,pop,toast,celebrate}) {
   };
   $('kittyView').onclick=()=>{
     const goal=goalFor(read().c);
-    if(goal)ask(goal);
+    if(goal?.slot==='game')phone.openShop();
+    else if(goal)ask(goal);
   };
   function render(){
     renderSavings(read());

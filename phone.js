@@ -48,6 +48,26 @@ window.mountPhone=function({name,read,apply,icon,ask}){
     box.showModal();
     document.documentElement.classList.add('phone-open');
   }
+  const bakery=()=>!!read().c.bakery?.got;
+  const price=Collection.byId('bakery').pts;
+  function library(shop=false){
+    const {left}=read();
+    const owner=bakery();
+    const boba='<div class="shelfGame">'+KittyArt.icon('boba')+'<div>Boba Kitty Run<small>Included · Best '+stats().best+'</small></div></div>';
+    const cake='<div class="shelfGame">'+KittyBakery.badge+'<div>Kitty Bakery<small>'+(owner?'Owned · '+KittyBakery.total(read().c)+' / 36 stars':price+' kitty points')+'</small></div></div>';
+    page(shop?'Game shop':'My games','<div class="shelf">'+cake+button(owner?'bake':'offer',owner?'Play Bakery':'See bakery')+boba+button('play','Play Boba')+'<small>'+Math.max(0,left).toLocaleString()+' kitty points left</small></div>');
+  }
+  function offer(){
+    if(bakery())return library();
+    const left=Math.max(0,read().left);
+    page('Kitty Bakery','<div class="card">'+KittyBakery.badge+'Bake 12 orders, collect stars and design your own cakes!</div>'+
+      (left>=price?'Spend '+price+' of your '+left+' kitty points? Paw points stay safe.'+button('buyBake','Buy for '+price):'Save '+(price-left)+' more kitty points.')+button('games','Back'));
+  }
+  function bake(){
+    if(!bakery())return offer();
+    stop();
+    stop=KittyBakery.start(screen,read,apply,()=>{stop();library()});
+  }
   function page(label,body){
     screen.innerHTML='<div class="page">'+title(label)+body+'</div>';
   }
@@ -86,12 +106,24 @@ window.mountPhone=function({name,read,apply,icon,ask}){
         if(await save({skin:draft.skin,wall:draft.wall,charm:draft.charm})){if(box.open)home()}
         else b.textContent='Try again';
         break;
-      case 'shop':
-        page('Game shop','<div class="card">'+KittyArt.icon('boba')+'Boba Kitty Run<br>✓ Included forever</div>More games coming soon.<br>100 kitty points each.'+button('games','My games'));break;
+      case 'shop':library(true);break;
+      case 'offer':offer();break;
+      case 'bake':bake();break;
+      case 'buyBake':{
+        if(busy||bakery()||read().left<price)return offer();
+        busy=true;b.disabled=true;b.textContent='Opening…';
+        try{
+          const ok=await apply([{look:'bakery',get:1,on:0}]);
+          if(box.open&&b.isConnected){
+            if(ok&&bakery())bake();
+            else{b.disabled=false;b.textContent='Check shop';b.dataset.app='shop'}
+          }
+        }finally{busy=false}
+        break;
+      }
       case 'trophies':
-        page('My trophies','<div class="card">'+trophy+'Best · '+s.best+' / 36 pearls</div>'+[[s.best>0,'First pearl'],[s.best>=18,'Pearl collector'],[s.won,'Golden cup']].map(([yes,label])=>'<div class="card">'+(yes?'★ ':'☆ ')+label+'</div>').join(''));break;
-      case 'games':
-        page('Boba Kitty Run','<div class="card">'+KittyArt.icon('boba')+'Jump from cup to cup.<br>Collect pearls and reach the golden cup!</div>Best · '+s.best+' pearls'+button('play','Play'));break;
+        page('My trophies','<div class="card">'+trophy+'Boba · '+s.best+' / 36 pearls</div>'+[[s.best>0,'First pearl'],[s.best>=18,'Pearl collector'],[s.won,'Golden cup']].map(([yes,label])=>'<div class="card">'+(yes?'★ ':'☆ ')+label+'</div>').join('')+(bakery()?'<div class="card">Kitty Bakery · '+KittyBakery.total(read().c)+' / 36 stars<br>'+KittyBakery.rank(read().c)+'</div>':''));break;
+      case 'games':library();break;
       case 'play':stop=runBoba(screen,KittyArt.cat(outfit()),finish);break;
     }
   };
@@ -103,7 +135,7 @@ window.mountPhone=function({name,read,apply,icon,ask}){
     document.documentElement.classList.remove('phone-open');
     stop();
   };
-  return {refresh,open};
+  return {refresh,open,openShop(){open();if(box.open)offer()}};
 };
 
 // World coordinates are independent of the device's pixel ratio and refresh rate.

@@ -1,0 +1,49 @@
+#kittyPhone .shelfGame{display:flex;align-items:center;gap:3cqw;text-align:left;font:700 5.3cqw var(--pop);padding:3cqw 2cqw;border:1cqw solid var(--line);border-radius:5cqw;background:#fffaf5}
+#kittyPhone .shelfGame small{display:block;font:800 3.7cqw Nunito,sans-serif}
+#kittyPhone .shelfGame svg{width:26cqw;height:26cqw}
+#kittyPhone .page,#kittyPhone .bake{height:100%;overflow:auto;overscroll-behavior:contain}
+#kittyPhone .bake{background:repeating-linear-gradient(90deg,#fff0dc 0 7cqw,#ffe3cb 7cqw 14cqw) top/100% 9cqw no-repeat,linear-gradient(#ffe1e8,#fff8e8 60%,#ffd8ba);padding:3cqw 3.5cqw 3.5cqw;font:700 5cqw/1.12 var(--pop);text-align:center;touch-action:pan-y}
+#kittyPhone .bake button{background:#fffcf3;border:.75cqw solid var(--line);border-radius:4cqw;box-shadow:0 .85cqw var(--line);font:650 4.6cqw/1.1 var(--pop);padding:2cqw;min-height:12cqw}
+#kittyPhone .bake button:disabled{opacity:.48;box-shadow:none}
+#kittyPhone .bhead,.bhero,.borderSlip,.bpair,.btreats,.bpalette,.bpattern{display:flex;align-items:center;justify-content:space-between;gap:1.4cqw}
+#kittyPhone .bhead{margin-bottom:2.5cqw}
+#kittyPhone .bhead button{width:12cqw;padding:0;font-size:8cqw;border-radius:50%}
+#kittyPhone .bhead strong{font-size:5.4cqw}
+#kittyPhone .bhead span{border-radius:6cqw;padding:1.5cqw;background:#ffde85;font-size:4.3cqw;white-space:nowrap}
+#kittyPhone .bhero,#kittyPhone .borderSlip,#kittyPhone .breport{background:#fffdf7;border:.75cqw solid var(--line);border-radius:5cqw;padding:2cqw;justify-content:space-around}
+#kittyPhone .bhero svg{width:36cqw}
+#kittyPhone .bake small{display:block;font:800 3.6cqw/1.25 Nunito,sans-serif;margin-top:.6cqw}
+#kittyPhone .blevels{display:grid;grid-template-columns:repeat(4,1fr);gap:2cqw;margin:3cqw 0}
+#kittyPhone .blevels button{font-size:5.7cqw;padding:1.5cqw 0}
+#kittyPhone .blevels small{color:#ad5318;letter-spacing:.3cqw}
+#kittyPhone .bake .next,#kittyPhone .bake .go{background:#98f2d1}
+#kittyPhone .bake p{margin:2cqw 0;font:850 4.1cqw/1.18 Nunito,sans-serif}
+#kittyPhone .bpair{gap:2cqw;margin-top:3cqw}
+#kittyPhone .bpair button{flex:1}
+#kittyPhone .bpair button:first-child{background:#ffd0e7}
+#kittyPhone .borderSlip{font-size:4cqw;min-height:25cqw;padding:1.3cqw;gap:0}
+#kittyPhone .borderSlip>svg{width:30cqw;flex:none}
+#kittyPhone .borderSlip>div{flex:1}
+#kittyPhone .bpattern{margin-top:1cqw;gap:0}
+#kittyPhone .bpattern>*{width:8cqw;height:8cqw;font-size:6cqw;font-style:normal}
+#kittyPhone .bcake{position:relative;width:69cqw;margin:.5cqw auto}
+#kittyPhone .bcake>svg{display:block;width:100%}
+#kittyPhone .bcake button{position:absolute;width:13cqw;height:13cqw;transform:translate(-50%,-50%);padding:0;border:0;box-shadow:none;background:transparent;border-radius:50%}
+#kittyPhone .bcake button:active{background:#ffffff66}
+#kittyPhone .bpalette button,#kittyPhone .btreats button{flex:1;min-width:0;padding:1.2cqw 0;font-size:3.7cqw}
+#kittyPhone .bpalette i{display:block;width:9cqw;height:6cqw;border:.6cqw solid var(--line);border-radius:3cqw;margin:0 auto 1cqw}
+#kittyPhone .btreats svg{display:block;width:10cqw;margin:auto}
+#kittyPhone .btreats [aria-pressed=true]{background:#ffdf7c;outline:.8cqw solid #e34d83}
+#kittyPhone .bake>button{width:90%;margin-top:3cqw}
+#kittyPhone .oven{background:#753149;border:3cqw solid #ed779d;box-shadow:0 0 0 1cqw var(--line);border-radius:7cqw;margin:6cqw auto;width:69cqw;padding:3cqw}
+#kittyPhone .bgauge{position:relative;height:9cqw;border:1cqw solid var(--line);border-radius:7cqw;margin:6cqw 4cqw;background:#ffb063}
+#kittyPhone .bgauge span{display:block;height:100%;margin:auto;background:#55edb3;border-inline:.8cqw dashed var(--line)}
+#kittyPhone .bgauge i{position:absolute;top:-3cqw;height:13cqw;width:2cqw;margin-left:-1cqw;background:white;border-radius:2cqw;box-shadow:0 0 0 .8cqw var(--line)}
+#kittyPhone .bscore{color:#ffb229;font-size:10cqw;-webkit-text-stroke:.5cqw var(--line)}
+#kittyPhone .breport{font-size:4.2cqw;margin:1cqw auto;line-height:1.35}
+#kittyPhone .shelf .primary{margin:2.5cqw auto;padding:2cqw 0}#kittyPhone .shelfGame{padding:1.6cqw 2cqw}
+#kittyPhone .page{padding-bottom:4cqw}
+#kittyPhone .bake[data-theme=mint]{background:linear-gradient(#98f0d9,#f1fff1 50%,#acf1f0)}
+#kittyPhone .bake[data-theme=gold]{background:radial-gradient(#fffcdd 1cqw,transparent 1.1cqw) 0 0/10cqw 10cqw,linear-gradient(#ffd470,#fff5d8 45%,#ffc994)}
+#kittyPhone .page:has(.card:nth-child(6)) .card{padding:2cqw;margin:2cqw 0}
+#kittyPhone .page:has(.card:nth-child(6)) .card svg{height:20cqw}
